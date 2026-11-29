@@ -41,6 +41,8 @@
 #include <Bonezegei_DS1307.h>
 #include "TouchManager.h"
 #include "Navigator.h"
+#include "HAWSManager.h"
+
 void setup();
 void loop();
 Bonezegei_DS1307 rtc(0x68);
@@ -57,6 +59,8 @@ Bonezegei_DS1307 rtc(0x68);
 #define TC_MISO 12
 #define TC_CS 33
 #define TC_IRQ 32
+
+#define WS_Serial Serial1
 const char *ssid = "ARRIS-959D";
 const char *password = "4Ym6jHhd4y7y";
 // const char *ntpServer = "pool.ntp.org";
@@ -77,7 +81,9 @@ ScreenManager screenManager = ScreenManager();
 Preferences preferences;
 Navigator nav = Navigator();
 // Screens
-CommunicationsScreen commsScreen = CommunicationsScreen(static_cast<ScreenID>(1), &tft);
+HAWSManager haws = HAWSManager();
+CommunicationsHelper commsHelper = CommunicationsHelper(&haws);
+CommunicationsScreen commsScreen = CommunicationsScreen(static_cast<ScreenID>(1), &tft, &commsHelper);
 ulong lastLoopus = 0;
 
 
@@ -85,7 +91,16 @@ void setup()
 {
   //  pinMode(7,OUTPUT);/
   //  digitalWrite(7,HIGH);/
+
+  // TODO: Add Home Assistant Screen
   Serial.begin(9600);
+  Serial.setDebugOutput(true);
+  for (uint8_t t = 4; t > 0; t--)
+  {
+    Serial.printf("[SETUP] BOOT WAIT %d...\n", t);
+    Serial.flush();
+    delay(1000);
+  }
   rtc.begin();
   tft.begin();
   tft.setRotation(3);
@@ -94,11 +109,12 @@ void setup()
   touchManager.tc.setRotation(3);
   wifiManager.init(ssid, password);
   // timeClient.begin();
-
   nav.init(&tft);
   screenManager.addScreen(&commsScreen);
   screenManager.changeScreen(static_cast<ScreenID>(1));
   Serial.println("Send 'c' over serial to start touch calibration.");
+
+  haws.init();
 }
 
 void loop(void)
@@ -129,7 +145,12 @@ void loop(void)
     }
     lastLoopus = micros();
   }
-  nav.update(&touchManager);
+  haws.update();
+  char *errorString = nullptr;
+  haws.hasError(errorString);
+  if (errorString)
+    Serial.println(errorString);
+  nav.update(&touchManager, &tft);
   nav.drawNavButtons(&tft);
   timeManager.getUnixMs(currentTimeMs);
   screenManager.updateAndDraw(currentTimeMs);

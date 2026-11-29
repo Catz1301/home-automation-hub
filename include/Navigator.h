@@ -10,7 +10,7 @@ public:
     Navigator();
     void init(Adafruit_GFX *gfx);
     void drawNavButtons(Adafruit_ST7796S_kbv *tft);
-    void update(TouchManager *tm);
+    void update(TouchManager *tm, Adafruit_ST7796S_kbv *tft);
     uint64_t lastShownMs;
 
 private:

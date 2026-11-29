@@ -93,7 +93,11 @@ bool WiFiManager::disconnect() {
         return false;
     return WiFi.disconnect();
 }
-
+/**
+ * @brief Attempts connection and returns true if wifi is or does connect(ed)
+ * @param trycount (int) maximum allowed attempts before giving up and returning false
+ * @returns true if wifi is or does connect, false if wifi doesn't or isn't connected
+ */
 bool WiFiManager::confirmConnection(int tryCount) {
     if (!_initialized)
         return false;

@@ -1,0 +1,223 @@
+#include <ArduinoJson.h>
+#include <WebSocketsClient.h>
+#include "Secrets.h"
+#include "WiFiManager.h"
+#include "HAWSManager.h"
+// #include "utils.h"
+
+HAWSManager::HAWSManager(uint16_t heartbeatIntervalMillis) : _initialized(false),
+                                                             _connected(false),
+                                                             _authenticated(false),
+                                                             _heartbeatResponse(false),
+                                                             pingSent(false),
+                                                             heartbeatSentMs(0),
+                                                             _heartbeatWaiting(false),
+                                                             _failCount(0),
+                                                             heartbeatTimeoutMs(5000),
+                                                             timeoutDisconnectCount(4)
+{
+    heartbeatIntervalMs = heartbeatIntervalMillis;
+    _initialized = true;
+}
+
+void HAWSManager::init()
+{
+    Serial.println("[HAWSManager] Initializing HA WebSocket connection");
+    _haws.onEvent([this](WStype_t type, uint8_t *payload, size_t length)
+                  { webSocketEvent(type, payload, length); });
+    _haws.begin("192.168.0.151", 8123, "/api/websocket", "");
+    // _authenticate();
+    // _haws.enableHeartbeat(30000, 2000, 4);
+}
+
+void HAWSManager::webSocketEvent(WStype_t type, uint8_t *payload, size_t length)
+{
+    Serial.print("[HAWSManager] WebSocket event: ");
+    Serial.println(type);
+    switch (type)
+    {
+    case WStype_CONNECTED:
+        _connected = true;
+        _failCount = 0;
+        break;
+    case WStype_DISCONNECTED:
+        _connected = false;
+        _authenticated = false;
+        _heartbeatResponse = false;
+        _heartbeatWaiting = false;
+        heartbeatSentMs = 0;
+        _failCount = 0;
+        break;
+    case WStype_TEXT:
+        Serial.write(payload, length);
+        Serial.println();
+        _handleResponse(payload, length);
+        break;
+    }
+}
+
+bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
+{
+    JsonDocument responseDoc;
+    DeserializationError err = deserializeJson(responseDoc, payload);
+    if (err)
+    {
+        Serial.print("[HAWSManager] Error parsing JSON response. deserializeJson returned ");
+        Serial.println(err.c_str());
+        _setError(err.c_str());
+        return false;
+    }
+    else
+    {
+        // Authentication messages
+        if (responseDoc["type"] == "auth_required") {
+            _authenticate();
+        }
+        if (responseDoc["type"] == "auth_ok")
+        {
+            _authenticated = true;
+            snprintf(ha_version, sizeof(ha_version), "%s", responseDoc["ha_version"]);
+        }
+        else if (responseDoc["type"] == "auth_invalid")
+        {
+            _setError(responseDoc["message"]);
+            return false;
+        }
+
+        // Ping Pong Messages
+        if (responseDoc["type"] == "pong")
+        {
+            _heartbeatResponse = true;
+        }
+
+        // Result Messages
+        if (responseDoc["type"] == "result")
+        {
+            if (responseDoc["success"] == true)
+            {
+                // handle result key
+            }
+            else
+            {
+                JsonObject errorObj = responseDoc["error"];
+                _setError(errorObj["error"]);
+            }
+        }
+
+        return true;
+    }
+    // return false;
+}
+
+void HAWSManager::heartbeat()
+{
+    if (WiFiManager::confirmConnection(3))
+    {
+        if (_connected && _authenticated)
+        {
+            JsonDocument pingDoc;
+            pingDoc["id"] = _getNextAvailableID();
+            pingDoc["type"] = "ping";
+            char pingStr[256];
+            serializeJson(pingDoc, pingStr);
+            if (_haws.sendTXT(pingStr))
+            {
+                _heartbeatResponse = false;
+                _heartbeatWaiting = true;
+                heartbeatSentMs = millis();
+            }
+            else
+            {
+                _setError("Failed to send HA WebSocket heartbeat");
+            }
+        }
+    }
+    else
+    {
+        _connected = false;
+        _haws.disconnect();
+        _authenticated = false;
+        _setError("WiFi Disconnected");
+    }
+}
+
+void HAWSManager::update()
+{
+    _haws.loop();
+
+    if (_connected && _authenticated)
+    {
+        // Heartbeat
+        if (_heartbeatWaiting == false)
+        {
+            // first time check
+            if (heartbeatSentMs == 0)
+            {
+                heartbeat();
+            }
+
+            // normal running, run heartbeat
+            if (heartbeatSentMs != 0 && millis() - heartbeatSentMs >= heartbeatIntervalMs)
+            {
+                heartbeat();
+            }
+        } else {
+            if (_heartbeatResponse == true)
+            {
+                _heartbeatResponse = false;
+                _heartbeatWaiting = false;
+                _failCount = 0;
+            }
+            else if (millis() - heartbeatSentMs >= heartbeatTimeoutMs)
+            {
+                _heartbeatWaiting = false;
+                _failCount++;
+            }
+        }
+    }
+    if (_failCount > timeoutDisconnectCount) {
+        _haws.disconnect();
+    }
+}
+
+void HAWSManager::_setError(const char *errorStr)
+{
+    _hasError = true;
+    snprintf(err_str, sizeof(err_str), "%s", errorStr);
+}
+
+bool HAWSManager::hasError(char *errorStr)
+{
+    errorStr = (_hasError) ? err_str : nullptr;
+    return _hasError;
+}
+
+void HAWSManager::clearError()
+{
+    _hasError = false;
+    err_str[0] = '\0';
+}
+
+bool HAWSManager::isConnected()
+{
+    return _connected;
+}
+
+void HAWSManager::_authenticate()
+{
+    JsonDocument authDoc;
+    authDoc["type"] = "auth";
+    authDoc["access_token"] = __HALTTOKEN;
+    char authStr[512];
+    serializeJson(authDoc, authStr);
+    if (!_haws.sendTXT(authStr))
+    {
+        _setError("Failed to send HA WebSocket authentication");
+    }
+}
+
+uint32_t HAWSManager::_getNextAvailableID()
+{
+    _id++;
+    return _id;
+}

@@ -1,0 +1,349 @@
+[ 69195][V][HTTPClient.cpp:252] beginInternal(): url: http://whiskers.one
+[ 69274][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: whiskers.one port: 80 url: /
+[ 69379][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[ 69507][D][HTTPClient.cpp:1170] connect():  connected to whiskers.one:80
+[ 69762][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[ 69846][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:16 GMT'
+[ 69950][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html'
+[ 70042][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[ 70138][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[ 70229][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=k3Vg0T2jCy4rd6zsjgDKyVG81osFvMQb0pSf%2BkcWN2Pxm6ksnhlWAv5jEFp5YYnkSMAl9Rx8UPuSgt1ummiyy4ri3LiNUGG6NIvVLf96Ca6ptuay6lJGSJpLVbBi27I%3D"}]}'
+[ 70552][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[ 70664][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=27,cfOrigin;dur=40'
+[ 70779][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[ 70916][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'last-modified: Fri, 27 Mar 2026 04:27:01 GMT'
+[ 71030][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[ 71117][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[ 71207][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[ 71300][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a6234838891f2688-ORD'
+[ 71397][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[ 71495][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[ 71563][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[ 71633][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[ 71722][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[ 71796][D][HTTPClient.cpp:388] disconnect(): still data in buffer (1139), clean up.
+
+[ 71912][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[ 71991][V][HTTPClient.cpp:252] beginInternal(): url: http://catz.wtf
+[ 72065][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: catz.wtf port: 80 url: /
+[ 72166][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[ 72313][D][HTTPClient.cpp:1170] connect():  connected to catz.wtf:80
+[ 72524][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[ 72608][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:19 GMT'
+[ 72713][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html; charset=UTF-8'
+[ 72820][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[ 72915][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[ 73007][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[ 73144][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[ 73231][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[ 73321][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[ 73414][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[ 73527][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=24,cfOrigin;dur=68'
+[ 73642][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Blg1hHcGm%2FSd3jkTp01wzDOpGmMalAPudGK1C2OifWnsSTXakydtN9Pv1iYLadX396O2dusdtdikeK%2FPG8FEsMvG2T9ZCveGs0D5xCjo4burSozPqny8dlOjOA%3D%3D"}]}'
+[ 73964][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a623484a0e6611cd-ORD'
+[ 74061][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[ 74159][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[ 74226][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[ 74297][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[ 74386][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[ 74459][D][HTTPClient.cpp:388] disconnect(): still data in buffer (6513), clean up.
+
+[ 74576][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[CommunicationsHelper] wifiConnected 1
+[CommunicationsHelper] whiskers_one 1
+[CommunicationsHelper] catz_wtf 1
+[CommunicationsHelper] hawsConnected 1
+[CommunicationsHelper] result: 15
+[HAWSManager] wifiConnected 1
+[HAWSManager] whiskers_one 1
+[HAWSManager] catz_wtf 1
+[HAWSManager] hawsConnected 1
+[ 79195][V][HTTPClient.cpp:252] beginInternal(): url: http://whiskers.one
+[ 79274][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: whiskers.one port: 80 url: /
+[ 79380][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[ 79499][D][HTTPClient.cpp:1170] connect():  connected to whiskers.one:80
+[ 79687][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[ 79771][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:26 GMT'
+[ 79876][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html'
+[ 79968][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[ 80063][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[ 80155][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=jOXZWPyR4q6u9hQlT12me2N%2F%2FCdPxUAYo81aIcIa%2BJzouLFUm0M4iOcRh7tM9IGz6jCiOHWeApLVeya5WE4emA412Pp9J%2FikvnTbrBishRGqWzvHKmyyvUse3%2F8hhaY%3D"}]}'
+[ 80485][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[ 80598][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=24,cfOrigin;dur=34'
+[ 80712][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[ 80850][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'last-modified: Fri, 27 Mar 2026 04:27:01 GMT'
+[ 80964][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[ 81051][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[ 81141][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[ 81234][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a6234876f9606154-ORD'
+[ 81331][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[ 81428][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[ 81496][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[ 81567][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[ 81656][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[ 81729][D][HTTPClient.cpp:388] disconnect(): still data in buffer (1139), clean up.
+
+[ 81846][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[ 81925][V][HTTPClient.cpp:252] beginInternal(): url: http://catz.wtf
+[ 81999][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: catz.wtf port: 80 url: /
+[ 82100][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[ 82232][D][HTTPClient.cpp:1170] connect():  connected to catz.wtf:80
+[ 82563][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[ 82647][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:29 GMT'
+[ 82751][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html; charset=UTF-8'
+[ 82859][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[ 82954][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[ 83045][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[ 83183][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[ 83270][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[ 83360][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[ 83453][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[ 83566][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=26,cfOrigin;dur=86'
+[ 83680][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=DYVN0ZCsF%2BvpeLEyp9hFFhx2237rUuceNo6LqKJoT5Q3zytH%2Fzxxn04sAbbIoAzCvN2Kqkk1DtI3u9%2FamQzip9YcQTwDQpZtPGUy08OPab%2FxVzaMcJKYCB3c6g%3D%3D"}]}'
+[ 84007][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a62348880a470fd0-ORD'
+[ 84104][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[ 84201][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[ 84269][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[ 84340][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[ 84429][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[ 84502][D][HTTPClient.cpp:388] disconnect(): still data in buffer (6509), clean up.
+
+[ 84619][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[CommunicationsHelper] wifiConnected 1
+[CommunicationsHelper] whiskers_one 1
+[CommunicationsHelper] catz_wtf 1
+[CommunicationsHelper] hawsConnected 1
+[CommunicationsHelper] result: 15
+[HAWSManager] wifiConnected 1
+[HAWSManager] whiskers_one 1
+[HAWSManager] catz_wtf 1
+[HAWSManager] hawsConnected 1
+[WS][0][sendFrame] ------- send message frame -------
+[WS][0][sendFrame] fin: 1 opCode: 1 mask: 1 length: 22 headerToPayload: 0
+[WS][0][sendFrame] text: {"id":3,"type":"ping"}
+[WS][0][sendFrame] pack to one TCP package...
+[write] n: 28 t: 86484
+[WS][0][sendFrame] sending Frame Done (28796us).
+[WS][0][handleWebsocketWaitFor] size: 2 cWsRXsize: 0
+[readCb] n: 2 t: 86643
+[WS][0][handleWebsocketWaitFor][readCb] size: 2 ok: 1
+[WS][0][handleWebsocket] ------- read massage frame -------
+[WS][0][handleWebsocket] fin: 1 rsv1: 0 rsv2: 0 rsv3 0  opCode: 1
+[WS][0][handleWebsocket] mask: 0 payloadLen: 22
+[readCb] n: 22 t: 86905
+[WS][0][handleWebsocket] text: {"id":3,"type":"pong"}
+[HAWSManager] WebSocket event: 3
+{"id":3,"type":"pong"}
+[ 89196][V][HTTPClient.cpp:252] beginInternal(): url: http://whiskers.one
+[ 89275][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: whiskers.one port: 80 url: /
+[ 89380][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[ 89504][D][HTTPClient.cpp:1170] connect():  connected to whiskers.one:80
+[ 89729][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[ 89813][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:36 GMT'
+[ 89918][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html'
+[ 90010][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[ 90105][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[ 90197][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=P9QUhQbzhdNfOseoHfboKMvSqfToA2gRPFu41LhzY8mWLbbQvQD%2B%2BeY3xWz08x9Ih3gs0dFJJUW5E8GCHMEjcsR7DuLQ%2Fqbtltrtosg%2BWyrNuHT%2BrgY4Q5JCgahMDtY%3D"}]}'
+[ 90527][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[ 90640][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=17,cfOrigin;dur=32'
+[ 90754][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[ 90892][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'last-modified: Fri, 27 Mar 2026 04:27:01 GMT'
+[ 91006][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[ 91093][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[ 91183][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[ 91276][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a62348b57f932c1d-ORD'
+[ 91373][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[ 91470][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[ 91538][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[ 91609][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[ 91698][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[ 91771][D][HTTPClient.cpp:388] disconnect(): still data in buffer (1139), clean up.
+
+[ 91888][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[ 91967][V][HTTPClient.cpp:252] beginInternal(): url: http://catz.wtf
+[ 92041][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: catz.wtf port: 80 url: /
+[ 92142][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[ 92291][D][HTTPClient.cpp:1170] connect():  connected to catz.wtf:80
+[ 92601][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[ 92684][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:39 GMT'
+[ 92789][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html; charset=UTF-8'
+[ 92897][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[ 92992][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[ 93083][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[ 93221][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[ 93308][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[ 93398][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[ 93491][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[ 93604][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=15,cfOrigin;dur=71'
+[ 93718][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=mvWw3kT2tQKTih4wgD93yaYX2NsdYBPS4lnspRlIuYhetNeFHFJOupahQtFv74sVqVd3Hi2rpW%2FLWbG4HGZ4XmrhkPSyTXsIEZpTGpDNS8P2wrDl9iaH0DWaoA%3D%3D"}]}'
+[ 94039][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a62348c6da3d0f96-ORD'
+[ 94136][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[ 94233][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[ 94301][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[ 94372][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[ 94461][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[ 94534][D][HTTPClient.cpp:388] disconnect(): still data in buffer (6515), clean up.
+
+[ 94650][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[CommunicationsHelper] wifiConnected 1
+[CommunicationsHelper] whiskers_one 1
+[CommunicationsHelper] catz_wtf 1
+[CommunicationsHelper] hawsConnected 1
+[CommunicationsHelper] result: 15
+[HAWSManager] wifiConnected 1
+[HAWSManager] whiskers_one 1
+[HAWSManager] catz_wtf 1
+[HAWSManager] hawsConnected 1
+[ 99211][V][HTTPClient.cpp:252] beginInternal(): url: http://whiskers.one
+[ 99289][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: whiskers.one port: 80 url: /
+[ 99395][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[ 99520][D][HTTPClient.cpp:1170] connect():  connected to whiskers.one:80
+[ 99774][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[ 99858][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:46 GMT'
+[ 99962][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html'
+[100054][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[100149][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[100241][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Reporting-Endpoints: cf-csp-endpoint="https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=JLjYOwbodUou5.JAhRLk9kgrbJjvQ5aV4PqmhX0SIHE-1795972846.735874-1.0.1.1-X9Gi6kQIo.uEGUFlXifzcyamI4vP5zH8jgAVoTnexSDgRZF1AnOalcHFx54SZunT06uBsMwvIpnA.wbLpsuVKJOaiMbfyOOT_gAZGHbwIY.QYM_pg.tgkO2ByKEfifEvOV_PNN289UUb3j.2PTPTdRsoiHbTtZPMrWl.F1esz6o"'
+[100673][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[100812][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Security-Policy-Report-Only: script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; report-uri https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=JLjYOwbodUou5.JAhRLk9kgrbJjvQ5aV4PqmhX0SIHE-1795972846.735874-1.0.1.1-X9Gi6kQIo.uEGUFlXifzcyamI4vP5zH8jgAVoTnexSDgRZF1AnOalcHFx54SZunT06uBsMwvIpnA.wbLpsuVKJOaiMbfyOOT_gAZGHbwIY.QYM_pg.tgkO2ByKEfifEvOV_PNN289UUb3j.2PTPTdRsoiHbTtZPMrWl.F1esz6o; report-to cf-csp-endpoint'
+[101346][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'last-modified: Fri, 27 Mar 2026 04:27:01 GMT'
+[101460][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[101547][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[101637][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[101730][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[101843][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=19,cfOrigin;dur=40'
+[101961][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=t21B%2BBwWAAPHFEnT6z34L3DlVyYRHtsDO1W3hl7Wi66Z7SfjXdv3B9zeudo3KIGjSK4XVgIpJjCOaNV6vhwJN9ol4kUwqnmgaJ9th1YCaGeEMC0AKhxxZzkbWe1lAOY%3D"}]}'
+[102285][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-csp-endpoint","max_age":86400,"endpoints":[{"url":"https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=JLjYOwbodUou5.JAhRLk9kgrbJjvQ5aV4PqmhX0SIHE-1795972846.735874-1.0.1.1-X9Gi6kQIo.uEGUFlXifzcyamI4vP5zH8jgAVoTnexSDgRZF1AnOalcHFx54SZunT06uBsMwvIpnA.wbLpsuVKJOaiMbfyOOT_gAZGHbwIY.QYM_pg.tgkO2ByKEfifEvOV_PNN289UUb3j.2PTPTdRsoiHbTtZPMrWl.F1esz6o"}]}'
+[102758][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a62348f41d09c5db-ORD'
+[102855][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[102953][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[103020][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[103091][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[103180][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[103253][D][HTTPClient.cpp:388] disconnect(): still data in buffer (1139), clean up.
+
+[103370][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[103450][V][HTTPClient.cpp:252] beginInternal(): url: http://catz.wtf
+[103524][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: catz.wtf port: 80 url: /
+[103625][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[103766][D][HTTPClient.cpp:1170] connect():  connected to catz.wtf:80
+[104067][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[104151][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:51 GMT'
+[104255][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html; charset=UTF-8'
+[104363][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[104458][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[104549][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[104687][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[104774][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[104864][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[104957][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[105070][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=21,cfOrigin;dur=92'
+[105185][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Si%2BTl06JZm4ngod3RmZG3obEtnFsnrzBjRfiTCcyvEStAE3P%2B1%2BovdZP3PkAUJfiVcuUiZFBkwnMPNYhzRBF8vn16lwYVfsjc4q4Pp1yVEJ%2BiIeOqpbpNghsXQ%3D%3D"}]}'
+[105511][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a623490e9bdf512a-ORD'
+[105608][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[105705][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[105773][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[105844][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[105933][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[106006][D][HTTPClient.cpp:388] disconnect(): still data in buffer (6509), clean up.
+
+[106123][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[CommunicationsHelper] wifiConnected 1
+[CommunicationsHelper] whiskers_one 1
+[CommunicationsHelper] catz_wtf 1
+[CommunicationsHelper] hawsConnected 1
+[CommunicationsHelper] result: 15
+[HAWSManager] wifiConnected 1
+[HAWSManager] whiskers_one 1
+[HAWSManager] catz_wtf 1
+[HAWSManager] hawsConnected 1
+[109195][V][HTTPClient.cpp:252] beginInternal(): url: http://whiskers.one
+[109273][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: whiskers.one port: 80 url: /
+[109379][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[109507][D][HTTPClient.cpp:1170] connect():  connected to whiskers.one:80
+[109812][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[109896][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:56 GMT'
+[110000][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html'
+[110092][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[110187][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[110279][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=2pSNH%2FazK3xSkD%2FxL90W0D67pqJATRzhTxtIElQeWd%2FWQJCwZYqQyIthiAsqvK0Q%2BGO2ZBmac30WNAhkSjtr31LNoKs%2Fg0BPivZ30CJTD3EXTl5HJ08F8GANXxoqRy8%3D"}]}'
+[110610][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[110723][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=21,cfOrigin;dur=35'
+[110837][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[110975][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'last-modified: Fri, 27 Mar 2026 04:27:01 GMT'
+[111089][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[111175][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[111265][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[111358][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a6234932aa7efc3d-ORD'
+[111456][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[111553][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[111621][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[111692][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[111780][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[111854][D][HTTPClient.cpp:388] disconnect(): still data in buffer (1139), clean up.
+
+[111970][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[112050][V][HTTPClient.cpp:252] beginInternal(): url: http://catz.wtf
+[112124][D][HTTPClient.cpp:303] beginInternal(): protocol: http, host: catz.wtf port: 80 url: /
+[112225][D][HTTPClient.cpp:598] sendRequest(): request type: 'GET' redirCount: 0
+
+[112385][D][HTTPClient.cpp:1170] connect():  connected to catz.wtf:80
+[112684][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'HTTP/1.1 200 OK'
+[112767][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Date: Sun, 29 Nov 2026 17:20:59 GMT'
+[112872][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Content-Type: text/html; charset=UTF-8'
+[112980][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Transfer-Encoding: chunked'
+[113075][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Connection: keep-alive'
+[113166][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+[113304][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server: cloudflare'
+[113391][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'vary: Accept-Encoding'
+[113481][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'cf-cache-status: DYNAMIC'
+[113574][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfCacheStatus;desc="DYNAMIC"'
+[113687][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Server-Timing: cfEdge;dur=16,cfOrigin;dur=66'
+[113801][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=wJTSfSmex6iOdXm%2BLSZ7eQeFGD5%2BnQ7qijD%2BHNy6JGRpTUm%2F2VmKFixyuwILJ1MDvgNV716Mq9WP80nEux8AwxfPsivlShS9pIjTImsYTk%2BOHhx66hba1odHQg%3D%3D"}]}'
+[114130][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'CF-RAY: a62349447c1c4d23-ORD'
+[114227][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: 'alt-svc: h3=":443"; ma=86400'
+[114324][V][HTTPClient.cpp:1264] handleHeaderResponse(): RX: ''
+[114392][D][HTTPClient.cpp:1321] handleHeaderResponse(): code: 200
+[114463][D][HTTPClient.cpp:1328] handleHeaderResponse(): Transfer-Encoding: chunked
+[114552][D][HTTPClient.cpp:642] sendRequest(): sendRequest code=200
+
+HTTP Response code: 200
+[114625][D][HTTPClient.cpp:388] disconnect(): still data in buffer (6507), clean up.
+
+[114742][D][HTTPClient.cpp:393] disconnect(): tcp keep open for reuse
+[CommunicationsHelper] wifiConnected 1
+[CommunicationsHelper] whiskers_one 1
+[CommunicationsHelper] catz_wtf 1
+[CommunicationsHelper] hawsConnected 1
+[CommunicationsHelper] result: 15
+[HAWSManager] wifiConnected 1
+[HAWSManager] whiskers_one 1
+[HAWSManager] catz_wtf 1
+[HAWSManager] hawsConnected 1

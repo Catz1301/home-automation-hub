@@ -8,8 +8,7 @@
 #include "StatusBar.h"
 #include "CommunicationsScreen.h"
 
-
-CommunicationsScreen::CommunicationsScreen(ScreenID id, Adafruit_ST7796S_kbv *tft) : Screen(id, tft, true, 10000)
+CommunicationsScreen::CommunicationsScreen(ScreenID id, Adafruit_ST7796S_kbv *tft, CommunicationsHelper *communicationsHelper) : Screen(id, tft, true, 10000), commsHelper(communicationsHelper)
 {
     _id = id;
     _updateIntervalMs = 10 * 1000;
@@ -26,22 +25,34 @@ CommunicationsScreen::~CommunicationsScreen()
 void CommunicationsScreen::draw()
 {
     tft->fillScreen(ST7796S_BLACK);
-    bool wifiConnected = WiFi.isConnected(),
-         whiskers_one = testConnection("http://whiskers.one/"),
-         catz_wtf = testConnection("http://catz.wtf/");
-    
-    // Status circles
-    tft->fillCircle(10, 32, 8, (wifiConnected) ? ST7796S_GREEN : convertHEXto565(0xff0000));
-    tft->fillCircle(10, 64, 8, (whiskers_one) ? ST7796S_GREEN : convertHEXto565(0xff0000));
-    tft->fillCircle(10, 96, 8, (catz_wtf) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    uint8_t commsResult = commsHelper->getConnectionStatus();
+    bool wifiConnected = (commsResult & 0b00001000) >> 3;
+    bool whiskers_one  = (commsResult & 0b00000100) >> 2;
+    bool catz_wtf      = (commsResult & 0b00000010) >> 1;
+    bool hawsConnected = (commsResult & 0b00000001);
+    Serial.print("[HAWSManager] wifiConnected ");
+    Serial.println(wifiConnected);
+    Serial.print("[HAWSManager] whiskers_one ");
+    Serial.println(whiskers_one);
+    Serial.print("[HAWSManager] catz_wtf ");
+    Serial.println(catz_wtf);
+    Serial.print("[HAWSManager] hawsConnected ");
+    Serial.println(hawsConnected);
+        // Status circles
+        tft->fillCircle(10, 32, 8, (wifiConnected) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    tft->fillCircle(10, 64,  8, (whiskers_one) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    tft->fillCircle(10, 96,  8, (catz_wtf) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    tft->fillCircle(10, 128, 8, (hawsConnected) ? ST7796S_GREEN : convertHEXto565(0xff0000));
     tft->setTextColor(ST7796S_WHITE);
     tft->setCursor(28, 24);
-    tft->print(WiFi.isConnected() ? "WiFi connected" : "WiFi disconnected");
+    tft->setTextSize(2);
+    tft->print(wifiConnected ? "WiFi connected" : "WiFi disconnected");
     tft->setCursor(28, 56);
     tft->print("http://whiskers.one/"); // wifi status
     tft->setCursor(28, 88);
     tft->print("http://catz.wtf/"); // whiskers.one status
-
+    tft->setCursor(28, 120);
+    tft->println((hawsConnected) ? "HA WS connected" : "HA WS disconnected");
     needsRedraw = false; 
 }
 
@@ -66,15 +77,35 @@ void CommunicationsScreen::update(uint64_t currentUnixMs)
         this->needsUpdate = true;
         _lastUpdatedMs = currentUnixMs;
     }
+
+    // leave http requests in updateScreen() so that we can call it from draw() and update() as needed, and not have to wait for the next update() call to get the latest status
+    if (lastWhiskersOneConnected != WiFiManager::confirmConnection(1) || lastHAWSConnected != commsHelper->isHAWSConnected() || lastCatzWtfConnected != WiFiManager::confirmConnection(2) || lastWifiConnected != WiFi.isConnected())
+    {
+        this->needsUpdate = true;
+    }
 }
 
 void CommunicationsScreen::updateScreen(uint8_t reasonFlag = 0)
 {
+    uint8_t commsResult = commsHelper->getConnectionStatus();
+    bool wifiConnected = ((commsResult & 0b00001000) >> 3) != 0;
+    bool whiskers_one = ((commsResult & 0b00000100) >> 2) != 0;
+    bool catz_wtf = ((commsResult & 0b00000010) >> 1) != 0;
+    bool hawsConnected = ((commsResult & 0b00000001)) != 0;
+    Serial.print("[HAWSManager] wifiConnected ");
+    Serial.println(wifiConnected);
+    Serial.print("[HAWSManager] whiskers_one ");
+    Serial.println(whiskers_one);
+    Serial.print("[HAWSManager] catz_wtf ");
+    Serial.println(catz_wtf);
+    Serial.print("[HAWSManager] hawsConnected ");
+    Serial.println(hawsConnected);
     tft->setTextSize(2);
-    bool wifiConnected = WiFi.isConnected(), whiskers_one = testConnection("http://whiskers.one/"), catz_wtf = testConnection("http://catz.wtf/");
-    tft->fillCircle(10, 32, 8, (wifiConnected) ? ST7796S_GREEN : convertHEXto565(0xff0000));
-    tft->fillCircle(10, 64, 8, (whiskers_one) ? ST7796S_GREEN : convertHEXto565(0xff0000));
-    tft->fillCircle(10, 96, 8, (catz_wtf) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    // bool wifiConnected = WiFi.isConnected(), whiskers_one = testHTTPConnection("http://whiskers.one/"), catz_wtf = testHTTPConnection("http://catz.wtf/");
+    tft->fillCircle(10, 32,  8, (wifiConnected) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    tft->fillCircle(10, 64,  8, (whiskers_one) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    tft->fillCircle(10, 96,  8, (catz_wtf) ? ST7796S_GREEN : convertHEXto565(0xff0000));
+    tft->fillCircle(10, 128, 8, (hawsConnected) ? ST7796S_GREEN : convertHEXto565(0xff0000));
     tft->setTextColor(ST7796S_WHITE);
     tft->setCursor(28, 24);
     tft->print(WiFi.isConnected() ? "WiFi connected" : "WiFi disconnected");
@@ -82,5 +113,7 @@ void CommunicationsScreen::updateScreen(uint8_t reasonFlag = 0)
     tft->print("http://whiskers.one/"); // wifi status
     tft->setCursor(28, 88);
     tft->print("http://catz.wtf/"); // whiskers.one status
+    tft->setCursor(28, 120);
+    tft->println((hawsConnected) ? "HA WS connected" : "HA WS disconnected");
     needsUpdate = false; // at end of updateScreen method. we're done and dope.
 }

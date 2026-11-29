@@ -30,7 +30,7 @@ void Navigator::drawNavButtons(Adafruit_ST7796S_kbv *tft)
     }
 }
 
-void Navigator::update(TouchManager *tm)
+void Navigator::update(TouchManager *tm, Adafruit_ST7796S_kbv *tft)
 {
     if (tm != nullptr)
     {
@@ -46,10 +46,12 @@ void Navigator::update(TouchManager *tm)
             if (_previousScreenBtn.contains(tp.x, tp.y))
             { // previousButton
                 _previousScreenBtn.press(true);
+                tft->fillCircle(55, 300, 6, ST7796S_MAGENTA);
             }
             if (_previousScreenBtn.contains(tp.x, tp.y))
             { // previousButton
                 _previousScreenBtn.press(true);
+                tft->fillCircle(322, 300, 6, ST7796S_OLIVE);
             }
         }
         else
