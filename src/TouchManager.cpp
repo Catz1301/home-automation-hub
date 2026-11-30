@@ -149,10 +149,10 @@ void TouchManager::loadTouchCalibration()
 TS_Point TouchManager::getTouchedPoint()
 {
     TS_Point touchPoint = tc.getPoint();
-    int screenX = mapTouchCoordinate(
+    uint16_t screenX = mapTouchCoordinate(
         touchPoint.x, _touchCalibration.leftX, _touchCalibration.rightX,
         _CALIBRATION_LEFT, _CALIBRATION_RIGHT, _SCREEN_WIDTH);
-    int screenY = mapTouchCoordinate(
+    uint16_t screenY = mapTouchCoordinate(
         touchPoint.y, _touchCalibration.topY, _touchCalibration.bottomY,
         _CALIBRATION_TOP, _CALIBRATION_BOTTOM, _SCREEN_HEIGHT);
 

@@ -4,8 +4,6 @@
 
 #include <ArduinoJson.h>
 #include <WebSocketsClient.h>
-#include "Secrets.h"
-#include "WiFiManager.h"
 
 class HAWSManager
 {
@@ -17,6 +15,7 @@ public:
     void clearError();
     bool hasError(char* errorStr);
     bool isConnected();
+    bool isAuthenticated();
     void update();
     bool pingSent;
     // uint32_t lastsheartbeatSentMs;
@@ -40,6 +39,7 @@ private:
     void _setError(const char *errorStr);
     WebSocketsClient _haws;
     bool _initialized, _connected;
+    
     // const char* _heartbeatJSON = "{\"id\": 19, \"type\": \"ping\"}";
 };
 

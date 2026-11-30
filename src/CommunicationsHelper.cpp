@@ -14,6 +14,7 @@ bool CommunicationsHelper::testHTTPConnection(const char *httpLink)
 
         // Specify the target URL
         http.begin(httpLink);
+        // http.
 
         // Send the HTTP GET request
         int httpResponseCode = http.GET();
@@ -54,7 +55,7 @@ uint8_t CommunicationsHelper::getConnectionStatus() {
         result |= 0b0010;
     if (HAWSConnected)
         result |= 0b0001;
-    Serial.print("[CommunicationsHelper] wifiConnected ");
+    /* Serial.print("[CommunicationsHelper] wifiConnected ");
     Serial.println(wifiConnected);
     Serial.print("[CommunicationsHelper] whiskers_one ");
     Serial.println(whiskers_one);
@@ -63,6 +64,12 @@ uint8_t CommunicationsHelper::getConnectionStatus() {
     Serial.print("[CommunicationsHelper] hawsConnected ");
     Serial.println(HAWSConnected);
     Serial.print("[CommunicationsHelper] result: ");
-    Serial.println(result);
+    Serial.println(result); */
+    _cachedConnectionStatus = result;
     return result;
+}
+
+uint8_t CommunicationsHelper::getCachedConnectionStatus()
+{
+    return _cachedConnectionStatus;
 }

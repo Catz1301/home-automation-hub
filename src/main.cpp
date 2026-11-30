@@ -24,9 +24,9 @@
   Written by Limor Fried/Ladyada for Adafruit Industries.
   MIT license, all text above must be included in any redistribution
   ****************************************************/
- 
- #include <SPI.h>
- #include <Preferences.h>
+
+#include <SPI.h>
+#include <Preferences.h>
 #include "Adafruit_GFX.h"
 #include "Adafruit_ST7796S_kbv.h"
 #include "utils.h"
@@ -37,7 +37,7 @@
 #include "Screen.h"
 #include "ScreenManager.h"
 #include "CommunicationsScreen.h"
-
+#include "HATestScreen.h"
 #include <Bonezegei_DS1307.h>
 #include "TouchManager.h"
 #include "Navigator.h"
@@ -45,6 +45,7 @@
 
 void setup();
 void loop();
+void updateStatusBar();
 Bonezegei_DS1307 rtc(0x68);
 // WiFiUDP ntpUDP;
 // NTPClient timeClient(ntpUDP);
@@ -84,8 +85,9 @@ Navigator nav = Navigator();
 HAWSManager haws = HAWSManager();
 CommunicationsHelper commsHelper = CommunicationsHelper(&haws);
 CommunicationsScreen commsScreen = CommunicationsScreen(static_cast<ScreenID>(1), &tft, &commsHelper);
+HATestScreen haScreen = HATestScreen(static_cast<ScreenID>(2), &tft, &haws);
 ulong lastLoopus = 0;
-
+bool rtcFlag = false;
 
 void setup()
 {
@@ -102,6 +104,7 @@ void setup()
     delay(1000);
   }
   rtc.begin();
+  rtc.setSQWE(true, Bonezegei_DS1307::SQW_Frequency::SQW_1HZ);
   tft.begin();
   tft.setRotation(3);
   // tcSPI.begin(TC_SCK, TC_MISO, TC_MOSI, TC_IRQ);
@@ -111,15 +114,18 @@ void setup()
   // timeClient.begin();
   nav.init(&tft);
   screenManager.addScreen(&commsScreen);
+  screenManager.addScreen(&haScreen);
   screenManager.changeScreen(static_cast<ScreenID>(1));
   Serial.println("Send 'c' over serial to start touch calibration.");
 
   haws.init();
+  attachInterrupt(digitalPinToInterrupt(35), updateStatusBar, FALLING);
+  interrupts();
 }
 
 void loop(void)
 {
-  ulong startus = micros();
+  // ulong startus = micros();
   tft.setRotation(3);
   touchManager.tc.setRotation(3);
   if (Serial.available())
@@ -130,29 +136,42 @@ void loop(void)
       touchManager.runTouchCalibration(screenManager.getActiveScreen(), &tft);
     }
   }
-  if (touchManager.tc.touched()) {
+  if (touchManager.tc.touched())
+  {
     Serial.println("[TouchManager] touch detected");
-    TS_Point mappedTp = touchManager.getTouchedPoint();
-    tft.fillCircle(mappedTp.x, mappedTp.y, 4, ST7796S_CYAN);
+    // TS_Point mappedTp = touchManager.getTouchedPoint();
+    // tft.fillCircle(mappedTp.x, mappedTp.y, 4, ST7796S_CYAN);
   }
   uint64_t currentTimeMs = 0;
-  if ((startus - lastLoopus >= 99000) || (lastLoopus == 0 || lastLoopus > startus))
+  if (!screenManager.requestHideStatusBar && rtcFlag)
   {
-    if (!screenManager.requestHideStatusBar)
-    {
-      StatusBar::clear(&rtc, &tft);
-      StatusBar::draw(&rtc, &tft);
-    }
-    lastLoopus = micros();
+    StatusBar::clear(&tft);
+    StatusBar::draw(&rtc, &tft);
+    rtcFlag = false;
   }
+  // if ((startus - lastLoopus >= 99000) || (lastLoopus == 0 || lastLoopus > startus))
+  // {
+  //   if (!screenManager.requestHideStatusBar)
+  //   {
+  //     StatusBar::clear(&rtc, &tft);
+  //     StatusBar::draw(&rtc, &tft);
+  //   }
+  //   lastLoopus = micros();
+  // }
   haws.update();
   char *errorString = nullptr;
   haws.hasError(errorString);
   if (errorString)
     Serial.println(errorString);
-  nav.update(&touchManager, &tft);
+  nav.update(&touchManager, &tft, &screenManager);
+  // if (nav.hidden == false);
   nav.drawNavButtons(&tft);
   timeManager.getUnixMs(currentTimeMs);
   screenManager.updateAndDraw(currentTimeMs);
   // delay ();
+}
+
+void updateStatusBar()
+{
+  rtcFlag = true;
 }

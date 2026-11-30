@@ -30,15 +30,27 @@ public:
   uint8_t getAMPM();     //return 0=AM  1=PM
   uint8_t getFormat();   //return 12 or 24 hour format
 
+  uint8_t constructByte(bool x8, bool x7, bool x6, bool x5, bool x4, bool x3, bool x2, bool x1);
+  enum SQW_Frequency
+  {
+    SQW_1HZ,
+    SQW_4096HZ,
+    SQW_8192HZ,
+    SQW_32768HZ
+  };
+
   void setFormat(uint8_t fmt);  // set time format 12 or 24
   void setAMPM(uint8_t ampm);   // set AM or PM   PM=1 AM=0
   void setTime(const char *t);  // set time Hour:Minute:Seconds
   void setDate(const char *d);  // set Date Month:Date:Year
   void setDay(uint8_t d);       // set Day of week
+  void setSQWE(bool enabled = false, SQW_Frequency frequency = SQW_Frequency::SQW_1HZ);
 
 private:
   uint8_t _addr;
   uint8_t _data[13];
+  bool    _sqwe = false;
+  SQW_Frequency _frequency = SQW_Frequency::SQW_1HZ;
 
   uint8_t _minutes;  // 0 - 60 seconds
   uint8_t _seconds;  // 0 - 60 minutes
@@ -50,6 +62,7 @@ private:
   uint8_t _date;   // 1-31 date
   uint8_t _month;  // 1- 12 month
   uint8_t _year;   // 0- 99 year
+  uint8_t _control; // 
 };
 
 #endif

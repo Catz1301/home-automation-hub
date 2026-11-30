@@ -203,6 +203,11 @@ bool HAWSManager::isConnected()
     return _connected;
 }
 
+bool HAWSManager::isAuthenticated()
+{
+    return _authenticated;
+}
+
 void HAWSManager::_authenticate()
 {
     JsonDocument authDoc;

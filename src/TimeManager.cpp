@@ -125,6 +125,6 @@ bool TimeManager::getUnixMs(uint64_t &timestampMs)
         timeinfo.tm_sec != second)
         return false;
 
-    timestampMs = static_cast<uint64_t>(unixSeconds) * 1000;
+    timestampMs = static_cast<uint64_t>(unixSeconds);
     return true;
 }

@@ -44,10 +44,15 @@ void ScreenManager::changeScreen(ScreenID newScreenId)
         if (newScreenId == _screens.at(i)->getId())
         {
             _activeScreen = _screens.at(i);
+            _activeScreen->needsRedraw;
         }
     }
 }
 
 Screen* ScreenManager::getActiveScreen() {
     return _activeScreen;
+}
+
+int ScreenManager::getScreenCount() {
+    return _screens.size();
 }

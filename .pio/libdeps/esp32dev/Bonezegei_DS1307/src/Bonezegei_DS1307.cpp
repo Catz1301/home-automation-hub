@@ -33,6 +33,8 @@ char Bonezegei_DS1307::begin() {
       Wire.endTransmission();
     }
 
+    _control = _data[7];
+
   if (r) {
 
     return r;
@@ -154,6 +156,8 @@ void Bonezegei_DS1307::setAMPM(uint8_t ampm) {
 
   if (ampm == 1) {
     _data[2] |= 0x20;
+    //124863
+    //368421
     Wire.beginTransmission(_addr);
     Wire.write(0x02);
     Wire.write(_data[2]);
@@ -206,4 +210,47 @@ void Bonezegei_DS1307::setDate(const char *d) {
 }
 void Bonezegei_DS1307::setDay(uint8_t d) {
   _data[2] = convertBCD(d);
+}
+
+uint8_t constructByte(bool x8, bool x7, bool x6, bool x5, bool x4, bool x3, bool x2, bool x1) {
+  uint8_t result = 0;
+  result |= (x8 << 7);
+  result |= (x7 << 6);
+  result |= (x6 << 5);
+  result |= (x5 << 4);
+  result |= (x4 << 3);
+  result |= (x3 << 2);
+  result |= (x2 << 1);
+  result |= x1;
+  return result;
+}
+
+void Bonezegei_DS1307::setSQWE(bool enabled, SQW_Frequency frequency) {
+  if (!enabled) {
+    _control &= 0b11101111; // turns out level high and disables sqw
+  } else {
+    _control |= 0b10010000;
+    switch (frequency) {
+      case SQW_Frequency::SQW_1HZ:
+        _control &= 0b11111100;
+        break;
+      case SQW_Frequency::SQW_4096HZ:
+        _control = (_control & 0b11111100) | 0b01;
+        break;
+      case SQW_Frequency::SQW_8192HZ:
+        _control = (_control & 0b11111100) | 0b10;
+        break;
+      case SQW_Frequency::SQW_32768HZ:
+        _control = (_control & 0b11111100) | 0b11;
+        break;
+      default:
+        _control &= 0b11111100;
+    }
+
+    _data[7] = _control;
+    Wire.beginTransmission(_addr);
+    Wire.write(0x07);
+    Wire.write(_data[7]);
+    Wire.endTransmission();
+  }
 }

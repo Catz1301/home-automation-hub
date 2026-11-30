@@ -10,8 +10,16 @@ void StatusBar::updateSeconds(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft)
         tft->print(rtc->getSeconds());
     }
 }
-void StatusBar::clear(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft) {
-    tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, convertHEXto565(0xD9AE94));
+void StatusBar::clear(Adafruit_ST7796S_kbv *tft) {
+    tft->setTextSize(2);
+    tft->setTextColor(ST7796S_BLACK, convertHEXto565(0xD9AE94));
+    // tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, convertHEXto565(0xD9AE94));
+    tft->setCursor(2, 2);
+    tft->print("  :  :  ");
+    tft->setCursor(384, 2);
+    // Serial.printf("Date %02d-%02d-%d \n", rtc->getMonth(), rtc->getDate(), 26);
+    // Serial.printf(date_data);
+    tft->print("  /  /  ");
 }
 void StatusBar::draw(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft) {
     tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, convertHEXto565(0xD9AE94));

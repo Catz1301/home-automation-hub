@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "TouchManager.h"
+#include "ScreenManager.h"
 #include "Navigator.h"
 
 Navigator::Navigator()
@@ -30,7 +31,7 @@ void Navigator::drawNavButtons(Adafruit_ST7796S_kbv *tft)
     }
 }
 
-void Navigator::update(TouchManager *tm, Adafruit_ST7796S_kbv *tft)
+void Navigator::update(TouchManager *tm, Adafruit_ST7796S_kbv *tft, ScreenManager *screenManager)
 {
     if (tm != nullptr)
     {
@@ -46,12 +47,18 @@ void Navigator::update(TouchManager *tm, Adafruit_ST7796S_kbv *tft)
             if (_previousScreenBtn.contains(tp.x, tp.y))
             { // previousButton
                 _previousScreenBtn.press(true);
-                tft->fillCircle(55, 300, 6, ST7796S_MAGENTA);
+                // tft->fillCircle(55, 200, 6, ST7796S_MAGENTA);
+                if (screenManager->getScreenCount() - 1 >= 1) {
+                    screenManager->changeScreen(static_cast<ScreenID>(screenManager->getActiveScreen()->getId() - 1));
+                }
             }
-            if (_previousScreenBtn.contains(tp.x, tp.y))
+            if (_nextScreenBtn.contains(tp.x, tp.y))
             { // previousButton
-                _previousScreenBtn.press(true);
-                tft->fillCircle(322, 300, 6, ST7796S_OLIVE);
+                if (screenManager->getScreenCount() + 1 <=3) {
+                    screenManager->changeScreen(static_cast<ScreenID>(screenManager->getActiveScreen()->getId() + 1));
+                }
+                _nextScreenBtn.press(true);
+                // tft->fillCircle(322, 200, 6, ST7796S_OLIVE);
             }
         }
         else
