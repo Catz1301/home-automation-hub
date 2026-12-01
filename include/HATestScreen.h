@@ -9,7 +9,7 @@
 class HATestScreen : public Screen {
     public:
     HATestScreen(ScreenID id, Adafruit_ST7796S_kbv *tftScreen, HAWSManager *hawsManager);
-    void update(uint64_t currentUnixMs);
+    void update(uint64_t currentUnixMs, bool screenSwitch = false);
     void updateScreen(uint8_t reasonFlag = 0);
     void draw();
     private:

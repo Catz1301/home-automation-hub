@@ -25,7 +25,7 @@ CommunicationsScreen::~CommunicationsScreen()
 void CommunicationsScreen::draw()
 {
     Serial.println("[CommunicationsScreen] [draw] start of draw");
-    tft->fillRect(0, __STATUSBAR_HEIGHT, 480, 320 - __STATUSBAR_HEIGHT, convertHEXto565(0x38333B));
+    tft->fillRect(0, __STATUSBAR_HEIGHT, 480, 320, tft->color565(60, 60, 60));
     uint8_t commsResult = commsHelper->getConnectionStatus();
     bool wifiConnected = (commsResult & 0b00001000) >> 3;
     bool whiskers_one  = (commsResult & 0b00000100) >> 2;
@@ -47,10 +47,10 @@ void CommunicationsScreen::draw()
     tft->print("http://catz.wtf/"); // whiskers.one status
     tft->setCursor(28, 120);
     tft->println((hawsConnected) ? "HA WS connected" : "HA WS disconnected");
-    needsRedraw = false; 
+    // needsRedraw = false; 
 }
 
-void CommunicationsScreen::update(uint64_t currentUnixMs)
+void CommunicationsScreen::update(uint64_t currentUnixMs, bool screenSwitch)
 {
 
     Serial.print("[CommunicationScreen] [update] start of update");
@@ -119,5 +119,5 @@ void CommunicationsScreen::updateScreen(uint8_t reasonFlag = 0)
     tft->print("http://catz.wtf/"); // whiskers.one status
     tft->setCursor(28, 120);
     tft->println((hawsConnected) ? "HA WS connected" : "HA WS disconnected");
-    needsUpdate = false; // at end of updateScreen method. we're done and dope.
+    // needsUpdate = false; // at end of updateScreen method. we're done and dope.
 }

@@ -31,9 +31,11 @@ private:
     uint32_t _id;
     bool _heartbeatWaiting;
     bool _heartbeatResponse;
+    uint8_t _eventsSubscription = 0;
     uint8_t _failCount;
     void _authenticate();
     bool _authenticated;
+    bool _subbedToStateChange;
     uint32_t _getNextAvailableID();
     bool _handleResponse(uint8_t *payload, size_t length);
     void _setError(const char *errorStr);

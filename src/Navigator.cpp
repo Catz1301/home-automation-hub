@@ -10,8 +10,8 @@ Navigator::Navigator()
 
 void Navigator::init(Adafruit_GFX *gfx)
 {
-    _previousScreenBtn.initButtonUL(gfx, 10, 285, 25, 25, ST7796S_GREENYELLOW, ST7796S_DARKGREY, ST7796S_WHITE, "<", 2, 2);
-    _nextScreenBtn.initButtonUL(gfx, 445, 285, 25, 25, ST7796S_GREENYELLOW, ST7796S_DARKGREY, ST7796S_WHITE, ">", 2, 2);
+    _previousScreenBtn.initButtonUL(gfx, 10, 285, 40, 40, ST7796S_GREENYELLOW, ST7796S_DARKGREY, ST7796S_WHITE, static_cast<char *>("<"), 2, 2);
+    _nextScreenBtn.initButtonUL(gfx, 445, 285, 40, 40, ST7796S_GREENYELLOW, ST7796S_DARKGREY, ST7796S_WHITE, static_cast<char*>(">"), 2, 2);
 }
 
 void Navigator::drawNavButtons(Adafruit_ST7796S_kbv *tft)

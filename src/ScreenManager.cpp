@@ -15,19 +15,28 @@ ScreenManager::~ScreenManager()
     _screens.clear();
 }
 
+void ScreenManager::setUpdateReason(uint8_t reasonFlag)
+{
+    _updateReason = reasonFlag;
+}
+
 void ScreenManager::updateAndDraw(uint64_t currentUnixMs)
 {
     if (_activeScreen != nullptr)
     {
         requestHideStatusBar = _activeScreen->hideStatusBar;
         _activeScreen->update(currentUnixMs);
-        if (_activeScreen->needsUpdate)
-        {
-            _activeScreen->updateScreen();
-        }
         if (_activeScreen->needsRedraw)
         {
             _activeScreen->draw();
+            _activeScreen->needsRedraw = false;
+            return;
+        }
+        if (_activeScreen->needsUpdate)
+        {
+            _activeScreen->updateScreen(_updateReason);
+            _activeScreen->needsUpdate = false;
+            return;
         }
     }
 }
@@ -49,10 +58,12 @@ void ScreenManager::changeScreen(ScreenID newScreenId)
     }
 }
 
-Screen* ScreenManager::getActiveScreen() {
+Screen *ScreenManager::getActiveScreen()
+{
     return _activeScreen;
 }
 
-int ScreenManager::getScreenCount() {
+int ScreenManager::getScreenCount()
+{
     return _screens.size();
 }

@@ -18,7 +18,7 @@ public:
         // free(tft);
     }
     virtual void draw() = 0;
-    virtual void update(uint64_t currentUnixMs) = 0; // for main loop
+    virtual void update(uint64_t currentUnixMs, bool screenSwitch = false) = 0; // for main loop
     virtual void updateScreen(uint8_t reasonFlag = 0) = 0;                 // if this screen needs an update
     const ScreenID getId()
     {

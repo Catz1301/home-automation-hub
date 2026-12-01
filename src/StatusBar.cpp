@@ -6,13 +6,13 @@ void StatusBar::updateSeconds(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft)
 {
     if (rtc->getTime()) {
         tft->setCursor(74, 2);
-        tft->setTextColor(ST7796S_BLACK, convertHEXto565(0xD9AE94));
+        tft->setTextColor(ST7796S_BLACK, 0xFBC0);
         tft->print(rtc->getSeconds());
     }
 }
 void StatusBar::clear(Adafruit_ST7796S_kbv *tft) {
     tft->setTextSize(2);
-    tft->setTextColor(ST7796S_BLACK, convertHEXto565(0xD9AE94));
+    tft->setTextColor(ST7796S_BLACK, 0xFBC0);
     // tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, convertHEXto565(0xD9AE94));
     tft->setCursor(2, 2);
     tft->print("  :  :  ");
@@ -22,7 +22,7 @@ void StatusBar::clear(Adafruit_ST7796S_kbv *tft) {
     tft->print("  /  /  ");
 }
 void StatusBar::draw(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft) {
-    tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, convertHEXto565(0xD9AE94));
+    tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, 0xFBC0);
     if (rtc->getTime())
     {
         // Serial.printf only does not work on atmega
@@ -32,7 +32,7 @@ void StatusBar::draw(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft) {
         char date_data[32];
         sprintf(date_data, "%02d/%02d/%02d", rtc->getMonth(), rtc->getDate(), rtc->getYear());
         tft->setCursor(2, 2);
-        tft->setTextColor(ST7796S_BLACK, convertHEXto565(0xD9AE94));
+        tft->setTextColor(ST7796S_BLACK, 0xFBC0);
         tft->setTextSize(2);
         tft->print(time_data);
         tft->setCursor(384, 2);

@@ -8,6 +8,7 @@
 HAWSManager::HAWSManager(uint16_t heartbeatIntervalMillis) : _initialized(false),
                                                              _connected(false),
                                                              _authenticated(false),
+                                                             _subbedToStateChange(false),
                                                              _heartbeatResponse(false),
                                                              pingSent(false),
                                                              heartbeatSentMs(0),
@@ -73,7 +74,7 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
         if (responseDoc["type"] == "auth_required") {
             _authenticate();
         }
-        if (responseDoc["type"] == "auth_ok")
+        else if (responseDoc["type"] == "auth_ok")
         {
             _authenticated = true;
             snprintf(ha_version, sizeof(ha_version), "%s", responseDoc["ha_version"]);
@@ -104,11 +105,22 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
             }
         }
 
+        // Event Messages
+        if (responseDoc["type"] == "event") {
+            JsonObject eventDoc = responseDoc["event"];
+            Serial.print("[HAWSManager] [_handleResponse] [event] eventDoc:");
+            char eventDocStr[1024];
+            serializeJsonPretty(eventDoc, eventDocStr);
+            Serial.println(eventDocStr);
+            JsonObject eventData = eventDoc["data"];
+            // process lights. It's on to setting up my home in Home Assistant. I'm also a cat that consumes food.
+        }
+
         return true;
     }
     // return false;
 }
-
+//TODO: slider for next light brightness
 void HAWSManager::heartbeat()
 {
     if (WiFiManager::confirmConnection(3))
@@ -147,6 +159,19 @@ void HAWSManager::update()
 
     if (_connected && _authenticated)
     {
+        if (!_subbedToStateChange)
+        {
+            JsonDocument subStateChangeDoc;
+            subStateChangeDoc["id"] = _getNextAvailableID();
+            subStateChangeDoc["type"] = "subscribe_events";
+            subStateChangeDoc["event_type"] = "state_changed";
+            char docStr[256];
+            serializeJson(subStateChangeDoc, docStr);
+            Serial.print("[HAWSManager] [update] [subToStateChange] char docStr = ");
+            Serial.println(docStr);
+            _haws.sendTXT(docStr);
+            _subbedToStateChange = true;
+        }
         // Heartbeat
         if (_heartbeatWaiting == false)
         {
