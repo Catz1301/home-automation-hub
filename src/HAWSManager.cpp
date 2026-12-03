@@ -97,6 +97,17 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
             if (responseDoc["success"] == true)
             {
                 // handle result key
+                if (responseDoc["id"] == _getDevicesListRequestId) {
+                    // handle get devices list result
+                    for (int i = 0; i < responseDoc["result"]["entities"].size(); i++) {
+                        JsonObject entity = responseDoc["result"]["entities"][i];
+                        _entityObjects.push_back(entity);
+                        char devicesListStr[1024];
+                        serializeJson(responseDoc["result"]["entities"][i], devicesListStr);
+                        Serial.println(devicesListStr);
+                    }
+                    Serial.print("[HAWSManager] [_handleResponse] [result] devicesList:");
+                }
             }
             else
             {
@@ -115,6 +126,8 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
             JsonObject eventData = eventDoc["data"];
             // process lights. It's on to setting up my home in Home Assistant. I'm also a cat that consumes food.
         }
+
+
 
         return true;
     }
@@ -250,4 +263,34 @@ uint32_t HAWSManager::_getNextAvailableID()
 {
     _id++;
     return _id;
+}
+
+String HAWSManager::getDevicesInit() {
+    JsonDocument getDevicesDoc;
+    _getDevicesListRequestId = _getNextAvailableID();
+    getDevicesDoc["id"] = _getDevicesListRequestId;
+    getDevicesDoc["type"] = "config/entitiy_registry/list_for_display";
+    char docStr[512];
+    serializeJson(getDevicesDoc, docStr);
+    if (!_haws.sendTXT(docStr))
+    {
+        _setError("Failed to send HA WebSocket get_devices");
+        return String("");
+    }
+    return String(docStr);
+}
+
+void HAWSManager::processEntities() {
+    for (auto entity : _entityObjects) {
+        Entity newEntity;
+        newEntity.entity_id = strdup(entity["ei"]);
+        newEntity.state = false; // Initialize state to false, will be updated later
+        newEntity.friendly_name = (entity["hn"]) ? strdup(entity["en"]) : strdup(entity["np"]);
+        newEntity.device_class = (entity["np"]);
+        _entities.push_back(newEntity);
+    }
+}
+
+std::vector<HAWSManager::Entity> HAWSManager::getEntities() {
+    return _entities;
 }

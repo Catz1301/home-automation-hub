@@ -1,6 +1,7 @@
 #include <SPI.h>
 #include "Adafruit_GFX.h"
 #include "Adafruit_ST7796S_kbv.h"
+#include "wifi_icon.h"
 #include "StatusBar.h"
 void StatusBar::updateSeconds(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft)
 {
@@ -21,8 +22,8 @@ void StatusBar::clear(Adafruit_ST7796S_kbv *tft) {
     // Serial.printf(date_data);
     tft->print("  /  /  ");
 }
-void StatusBar::draw(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft) {
-    tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, 0xFBC0);
+void StatusBar::draw(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft, bool wifiConnected) {
+    tft->fillRoundRect(0, 0, 480, __STATUSBAR_HEIGHT, 0, 0xFBC0); // keep here to reduce flickering, and to clear the old time and date pixels
     if (rtc->getTime())
     {
         // Serial.printf only does not work on atmega
@@ -39,5 +40,12 @@ void StatusBar::draw(Bonezegei_DS1307 *rtc, Adafruit_ST7796S_kbv *tft) {
         // Serial.printf("Date %02d-%02d-%d \n", rtc->getMonth(), rtc->getDate(), 26);
         // Serial.printf(date_data);
         tft->print(date_data);
+        
+        if (wifiConnected) {
+            tft->drawRGBBitmap(366, 2, wifi_icon, 16, 16);
+        }
+    } else {
     }
+
+
 }
