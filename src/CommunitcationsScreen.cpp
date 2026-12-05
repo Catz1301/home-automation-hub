@@ -53,7 +53,7 @@ void CommunicationsScreen::draw()
 void CommunicationsScreen::update(uint64_t currentUnixMs, bool screenSwitch)
 {
 
-    Serial.print("[CommunicationScreen] [update] start of update");
+    // Serial.println("[CommunicationScreen] [update] start of update");
     /* Serial.print("[CommunicationScreen] currentUnixMs = ");
     Serial.println((currentUnixMs));
     Serial.println((currentUnixMs));

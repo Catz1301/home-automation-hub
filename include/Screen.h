@@ -1,5 +1,10 @@
+#ifndef __STATUSBAR_HEIGHT
+#include "StatusBar.h"
+#endif
+
 #ifndef __SCREEN_H
 #define __SCREEN_H
+
 typedef int ScreenID;
 #include <Arduino.h>
 #include <Adafruit_ST7796S_kbv.h>
@@ -23,6 +28,9 @@ public:
     const ScreenID getId()
     {
         return _id;
+    }
+    void clearScreen() {
+        tft->fillRect(0, __STATUSBAR_HEIGHT, 480, 320 - __STATUSBAR_HEIGHT, ST7796S_BLACK);
     }
     bool needsUpdate = false; // if this screen needs an update, it will be done in updateScreen()
     bool needsRedraw = false; // if this screen needs a complete redraw, do it in draw()

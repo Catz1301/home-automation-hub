@@ -77,7 +77,7 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
         else if (responseDoc["type"] == "auth_ok")
         {
             _authenticated = true;
-            snprintf(ha_version, sizeof(ha_version), "%s", responseDoc["ha_version"]);
+            snprintf(ha_version, sizeof(ha_version), "%s", strdup(responseDoc["ha_version"]));
         }
         else if (responseDoc["type"] == "auth_invalid")
         {
@@ -103,7 +103,7 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
                         JsonObject entity = responseDoc["result"]["entities"][i];
                         _entityObjects.push_back(entity);
                         char devicesListStr[1024];
-                        serializeJson(responseDoc["result"]["entities"][i], devicesListStr);
+                        serializeJson(entity, devicesListStr);
                         Serial.println(devicesListStr);
                     }
                     Serial.print("[HAWSManager] [_handleResponse] [result] devicesList:");
@@ -124,6 +124,8 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
             serializeJsonPretty(eventDoc, eventDocStr);
             Serial.println(eventDocStr);
             JsonObject eventData = eventDoc["data"];
+            stateChanged = true; // probably...
+
             // process lights. It's on to setting up my home in Home Assistant. I'm also a cat that consumes food.
         }
 
@@ -265,19 +267,19 @@ uint32_t HAWSManager::_getNextAvailableID()
     return _id;
 }
 
-String HAWSManager::getDevicesInit() {
+bool HAWSManager::getDevicesInit() {
     JsonDocument getDevicesDoc;
     _getDevicesListRequestId = _getNextAvailableID();
     getDevicesDoc["id"] = _getDevicesListRequestId;
-    getDevicesDoc["type"] = "config/entitiy_registry/list_for_display";
+    getDevicesDoc["type"] = "config/entitiy_registry/get";
     char docStr[512];
     serializeJson(getDevicesDoc, docStr);
     if (!_haws.sendTXT(docStr))
     {
         _setError("Failed to send HA WebSocket get_devices");
-        return String("");
+        return false;
     }
-    return String(docStr);
+    return true;
 }
 
 void HAWSManager::processEntities() {
@@ -286,7 +288,7 @@ void HAWSManager::processEntities() {
         newEntity.entity_id = strdup(entity["ei"]);
         newEntity.state = false; // Initialize state to false, will be updated later
         newEntity.friendly_name = (entity["hn"]) ? strdup(entity["en"]) : strdup(entity["np"]);
-        newEntity.device_class = (entity["np"]);
+        newEntity.device_class = strdup(entity["np"]);
         _entities.push_back(newEntity);
     }
 }

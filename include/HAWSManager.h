@@ -29,7 +29,7 @@ public:
     void update();
     void processEntities();
     std::vector<Entity> getEntities();
-    String getDevicesInit();
+    bool getDevicesInit();
     bool pingSent;
     // uint32_t lastsheartbeatSentMs;
     uint32_t heartbeatSentMs;
@@ -38,6 +38,7 @@ public:
     uint8_t timeoutDisconnectCount;
     char err_str[128] = {};
     char ha_version[12] = {};
+    bool stateChanged = true;
 
 private:
     std::vector<Entity> _entities;

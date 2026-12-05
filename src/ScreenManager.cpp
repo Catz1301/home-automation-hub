@@ -48,12 +48,16 @@ void ScreenManager::addScreen(Screen *newScreen)
 
 void ScreenManager::changeScreen(ScreenID newScreenId)
 {
+    if (_activeScreen != nullptr) {
+        _activeScreen->clearScreen();
+    }
+    // if (_screens.size() == 0) return;
     for (int i = 0; i < _screens.size(); i++)
     {
         if (newScreenId == _screens.at(i)->getId())
         {
             _activeScreen = _screens.at(i);
-            _activeScreen->needsRedraw;
+            _activeScreen->draw();
         }
     }
 }

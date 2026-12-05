@@ -37,11 +37,12 @@
 #include "Screen.h"
 #include "ScreenManager.h"
 #include "CommunicationsScreen.h"
-#include "HATestScreen.h"
+#include "HA_LightToggleScreen.h"
 #include <Bonezegei_DS1307.h>
 #include "TouchManager.h"
 #include "Navigator.h"
 #include "HAWSManager.h"
+#include "pins.h"
 
 void setup();
 void loop();
@@ -50,18 +51,6 @@ Bonezegei_DS1307 rtc(0x68);
 // WiFiUDP ntpUDP;
 // NTPClient timeClient(ntpUDP);
 
-// These are 'flexible' lines that can be changed
-#define TFT_CS 26
-#define TFT_DC 25
-#define TFT_RST 27 // RST can be set to -1 if you tie it to Arduino's reset
-
-#define TC_SCK 13
-#define TC_MOSI 5
-#define TC_MISO 12
-#define TC_CS 33
-#define TC_IRQ 32
-
-#define WS_Serial Serial1
 const char *ssid = "ARRIS-959D";
 const char *password = "4Ym6jHhd4y7y";
 // const char *ntpServer = "pool.ntp.org";
@@ -85,16 +74,12 @@ Navigator nav = Navigator();
 HAWSManager haws = HAWSManager();
 CommunicationsHelper commsHelper = CommunicationsHelper(&haws);
 CommunicationsScreen commsScreen = CommunicationsScreen(static_cast<ScreenID>(1), &tft, &commsHelper);
-HATestScreen haScreen = HATestScreen(static_cast<ScreenID>(2), &tft, &haws);
+HA_LightToggleScreen haScreen = HA_LightToggleScreen(static_cast<ScreenID>(2), &tft, &haws);
 ulong lastLoopus = 0;
 bool rtcFlag = false;
 
 void setup()
 {
-  //  pinMode(7,OUTPUT);/
-  //  digitalWrite(7,HIGH);/
-
-  // TODO: Add Home Assistant Screen
   Serial.begin(9600);
   Serial.setDebugOutput(true);
   for (uint8_t t = 4; t > 0; t--)
@@ -119,6 +104,7 @@ void setup()
   Serial.println("Send 'c' over serial to start touch calibration.");
 
   haws.init();
+  haws.getDevicesInit();
   attachInterrupt(digitalPinToInterrupt(35), updateStatusBar, FALLING);
   interrupts();
 }
@@ -146,18 +132,10 @@ void loop(void)
   if (!screenManager.requestHideStatusBar && rtcFlag)
   {
     StatusBar::clear(&tft);
-    StatusBar::draw(&rtc, &tft);
+    StatusBar::draw(&rtc, &tft, WiFi.isConnected());
     rtcFlag = false;
   }
-  // if ((startus - lastLoopus >= 99000) || (lastLoopus == 0 || lastLoopus > startus))
-  // {
-  //   if (!screenManager.requestHideStatusBar)
-  //   {
-  //     StatusBar::clear(&rtc, &tft);
-  //     StatusBar::draw(&rtc, &tft);
-  //   }
-  //   lastLoopus = micros();
-  // }
+  
   haws.update();
   char *errorString = nullptr;
   haws.hasError(errorString);
@@ -171,6 +149,7 @@ void loop(void)
   // delay ();
 }
 
+// TC ISR - No Params or non-void returns!
 void updateStatusBar()
 {
   rtcFlag = true;
