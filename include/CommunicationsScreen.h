@@ -1,5 +1,4 @@
 #include <Arduino.h>
-#include <HTTPClient.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7796S_kbv.h>
 

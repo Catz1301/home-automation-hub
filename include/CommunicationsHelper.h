@@ -10,7 +10,7 @@ class CommunicationsHelper {
     uint8_t getCachedConnectionStatus();
     private:
     HAWSManager *_hawsManager;
-    uint8_t _cachedConnectionStatus;
+    uint8_t _cachedConnectionStatus = 0;
 };
 
 #endif

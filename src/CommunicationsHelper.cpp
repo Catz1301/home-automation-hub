@@ -1,5 +1,6 @@
 #include <HTTPClient.h>
 #include "WiFiManager.h"
+#include <WiFi.h>
 #include "CommunicationsHelper.h"
 
 CommunicationsHelper::CommunicationsHelper(HAWSManager *hawsManager) : _hawsManager(hawsManager) {

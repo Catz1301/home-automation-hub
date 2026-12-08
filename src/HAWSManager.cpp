@@ -3,6 +3,7 @@
 #include "Secrets.h"
 #include "WiFiManager.h"
 #include "HAWSManager.h"
+#include "Light.h"
 // #include "utils.h"
 
 HAWSManager::HAWSManager(uint16_t heartbeatIntervalMillis) : _initialized(false),
@@ -15,7 +16,13 @@ HAWSManager::HAWSManager(uint16_t heartbeatIntervalMillis) : _initialized(false)
                                                              _heartbeatWaiting(false),
                                                              _failCount(0),
                                                              heartbeatTimeoutMs(5000),
-                                                             timeoutDisconnectCount(4)
+                                                             timeoutDisconnectCount(4),
+                                                             _id(1),
+                                                             _getInitialDeviceList(0),
+                                                             _subscriptionId(0),
+                                                             _heartbeatId(0),
+                                                             _devicesInitialized(false),
+                                                             _hasError(false)
 {
     heartbeatIntervalMs = heartbeatIntervalMillis;
     _initialized = true;
@@ -31,6 +38,25 @@ void HAWSManager::init()
     // _haws.enableHeartbeat(30000, 2000, 4);
 }
 
+void HAWSManager::closeConnection()
+{
+    Serial.println("[HAWSManager] Closing HA WebSocket connection");
+    _haws.disconnect();
+    _connected = false;
+    _authenticated = false;
+    _heartbeatResponse = false;
+    _heartbeatWaiting = false;
+    heartbeatSentMs = 0;
+    _failCount = 0;
+    this->_entities.clear();
+    this->_getInitialDeviceList = 0;
+    this->_subscriptionId = 0;
+    this->_heartbeatId = 0;
+    _subbedToStateChange = false;
+    _devicesInitialized = false;
+    _id = 1;
+}
+
 void HAWSManager::webSocketEvent(WStype_t type, uint8_t *payload, size_t length)
 {
     Serial.print("[HAWSManager] WebSocket event: ");
@@ -40,14 +66,26 @@ void HAWSManager::webSocketEvent(WStype_t type, uint8_t *payload, size_t length)
     case WStype_CONNECTED:
         _connected = true;
         _failCount = 0;
+        Serial.println("[HAWSManager] WebSocket connected");
         break;
     case WStype_DISCONNECTED:
+        Serial.println("[HAWSManager] WebSocket disconnected");
+        _subbedToStateChange = false;
+        _subscriptionId = 0;
+        _getInitialDeviceList = 0;
+        _heartbeatId = 0;
+        _entities.clear();
+        _hasError = true;
+        snprintf(err_str, sizeof(err_str), "%s", "WebSocket disconnected");
+        _haws.disconnect();
         _connected = false;
         _authenticated = false;
         _heartbeatResponse = false;
         _heartbeatWaiting = false;
         heartbeatSentMs = 0;
         _failCount = 0;
+        _id = 1;
+        _devicesInitialized = false;
         break;
     case WStype_TEXT:
         Serial.write(payload, length);
@@ -71,12 +109,22 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
     else
     {
         // Authentication messages
-        if (responseDoc["type"] == "auth_required") {
+        if (responseDoc["type"] == "auth_required")
+        {
             _authenticate();
         }
         else if (responseDoc["type"] == "auth_ok")
         {
             _authenticated = true;
+            if (!getDevicesInit())
+            {
+                Serial.println(err_str);
+                _devicesInitialized = false;
+            }
+            // else
+            // {
+            //     _devicesInitialized = true;
+            // }
             snprintf(ha_version, sizeof(ha_version), "%s", strdup(responseDoc["ha_version"]));
         }
         else if (responseDoc["type"] == "auth_invalid")
@@ -94,48 +142,43 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
         // Result Messages
         if (responseDoc["type"] == "result")
         {
+            char prettyResult[2048];
+            Serial.println("[HAWSManager] [_handleResponse] [response.type == 'result']");
+            Serial.println(serializeJsonPretty(responseDoc, prettyResult));
             if (responseDoc["success"] == true)
             {
                 // handle result key
-                if (responseDoc["id"] == _getDevicesListRequestId) {
-                    // handle get devices list result
-                    for (int i = 0; i < responseDoc["result"]["entities"].size(); i++) {
-                        JsonObject entity = responseDoc["result"]["entities"][i];
-                        _entityObjects.push_back(entity);
-                        char devicesListStr[1024];
-                        serializeJson(entity, devicesListStr);
-                        Serial.println(devicesListStr);
-                    }
-                    Serial.print("[HAWSManager] [_handleResponse] [result] devicesList:");
+                if (responseDoc["id"] == _getInitialDeviceList)
+                {
+                    _devicesInitialized = true;
+                    processEntities(responseDoc["result"]);
                 }
             }
             else
             {
-                JsonObject errorObj = responseDoc["error"];
-                _setError(errorObj["error"]);
+                _setError(strdup(responseDoc["error"]["message"]));
             }
         }
 
         // Event Messages
-        if (responseDoc["type"] == "event") {
+        if (responseDoc["type"] == "event")
+        {
             JsonObject eventDoc = responseDoc["event"];
             Serial.print("[HAWSManager] [_handleResponse] [event] eventDoc:");
             char eventDocStr[1024];
             serializeJsonPretty(eventDoc, eventDocStr);
             Serial.println(eventDocStr);
             JsonObject eventData = eventDoc["data"];
-            stateChanged = true; // probably...
+            // stateChanged = true; // probably...
 
             // process lights. It's on to setting up my home in Home Assistant. I'm also a cat that consumes food.
         }
-
-
 
         return true;
     }
     // return false;
 }
-//TODO: slider for next light brightness
+// TODO: slider for next light brightness
 void HAWSManager::heartbeat()
 {
     if (WiFiManager::confirmConnection(3))
@@ -174,7 +217,7 @@ void HAWSManager::update()
 
     if (_connected && _authenticated)
     {
-        if (!_subbedToStateChange)
+        if (_devicesInitialized == true && !_subbedToStateChange)
         {
             JsonDocument subStateChangeDoc;
             subStateChangeDoc["id"] = _getNextAvailableID();
@@ -201,7 +244,9 @@ void HAWSManager::update()
             {
                 heartbeat();
             }
-        } else {
+        }
+        else
+        {
             if (_heartbeatResponse == true)
             {
                 _heartbeatResponse = false;
@@ -215,7 +260,8 @@ void HAWSManager::update()
             }
         }
     }
-    if (_failCount > timeoutDisconnectCount) {
+    if (_failCount > timeoutDisconnectCount)
+    {
         _haws.disconnect();
     }
 }
@@ -267,14 +313,18 @@ uint32_t HAWSManager::_getNextAvailableID()
     return _id;
 }
 
-bool HAWSManager::getDevicesInit() {
-    JsonDocument getDevicesDoc;
-    _getDevicesListRequestId = _getNextAvailableID();
-    getDevicesDoc["id"] = _getDevicesListRequestId;
-    getDevicesDoc["type"] = "config/entitiy_registry/get";
-    char docStr[512];
+bool HAWSManager::getDevicesInit()
+{
+    /* JsonDocument getDevicesDoc;
+    _getInitialDeviceList = _getNextAvailableID();
+    getDevicesDoc["id"] = _getInitialDeviceList;
+    getDevicesDoc["type"] = "get_states";
+    char docStr[256];
     serializeJson(getDevicesDoc, docStr);
-    if (!_haws.sendTXT(docStr))
+    Serial.print("[HAWSManager] [getDevicesInit] char docStr = ");
+    Serial.println(docStr); */
+    Serial.println("[HAWSManager] [getDevicesInit] commandStr: {\"id\": 1, \"type\": \"get_states\"}");
+    if (!_haws.sendTXT("{\"id\": 1, \"type\": \"get_states\"}"))
     {
         _setError("Failed to send HA WebSocket get_devices");
         return false;
@@ -282,17 +332,59 @@ bool HAWSManager::getDevicesInit() {
     return true;
 }
 
-void HAWSManager::processEntities() {
-    for (auto entity : _entityObjects) {
-        Entity newEntity;
-        newEntity.entity_id = strdup(entity["ei"]);
-        newEntity.state = false; // Initialize state to false, will be updated later
-        newEntity.friendly_name = (entity["hn"]) ? strdup(entity["en"]) : strdup(entity["np"]);
-        newEntity.device_class = strdup(entity["np"]);
-        _entities.push_back(newEntity);
+void HAWSManager::processEntities(JsonArray result)
+{
+    for (auto entity : result)
+    {
+        char resultStr[1024];
+        char *attributes = "attributes";
+        serializeJson(entity, resultStr);
+        Serial.println("[HAWSManager] [processEntitys] in iterator. entity: ");
+        Serial.println(resultStr);
+        if (entity.containsKey("entity_id"))
+        {
+            String entityID = entity["entity_id"];
+            if (entityID.startsWith("light."))
+            {
+                Serial.print("[HAWSManager] [processEntities] entityID: ");
+                Serial.println(entityID);
+                Light newLight(strdup(entity["entity_id"]));
+                // newEntity.entity_id = strdup(entity["entity_id"]);
+                newLight.state = (strcmp(entity["state"], "on") == 0) ? true : false; // Initialize state to true if "on"
+                if (entity[attributes].containsKey("friendly_name"))
+                    newLight.friendly_name = strdup(entity[attributes]["friendly_name"]);
+                newLight.setSupportedColorModes(entity[attributes]["supported_color_modes"]);
+                newLight.setColorMode(entity[attributes]["color_mode"]);
+                if (entity[attributes].containsKey("brightness"))
+                    newLight.brightness = entity[attributes]["brightness"];
+
+                if (newLight.color_mode == newLight.RGB)
+                {
+                    if (entity[attributes].containsKey("rgb_color"))
+                    {
+                        newLight.setRGB(entity[attributes]["rgb_color"][0], entity[attributes]["rgb_color"][1], entity[attributes]["rgb_color"][2]);
+                    }
+                }
+                else if (newLight.color_mode == newLight.RGBW)
+                {
+                    if (entity[attributes].containsKey("rgbw_color"))
+                    {
+                        newLight.setRGB(entity[attributes]["rgbw_color"][0], entity[attributes]["rgbw_color"][1], entity[attributes]["rgbw_color"][2]);
+                    }
+                }
+
+                _entities.push_back(newLight);
+            }
+            else
+            {
+                Serial.println("[HAWSManager] [processEntities] Failed to duplicate entity ID string");
+            }
+            // Entity newEntity;
+        }
     }
 }
 
-std::vector<HAWSManager::Entity> HAWSManager::getEntities() {
+std::vector<Light> HAWSManager::getLights()
+{
     return _entities;
 }

@@ -47,7 +47,7 @@ void CommunicationsScreen::draw()
     tft->print("http://catz.wtf/"); // whiskers.one status
     tft->setCursor(28, 120);
     tft->println((hawsConnected) ? "HA WS connected" : "HA WS disconnected");
-    // needsRedraw = false; 
+    // needsRedraw = false;
 }
 
 void CommunicationsScreen::update(uint64_t currentUnixMs, bool screenSwitch)
@@ -61,7 +61,7 @@ void CommunicationsScreen::update(uint64_t currentUnixMs, bool screenSwitch)
     Serial.println((currentUnixMs - _lastUpdatedMs)); */
     if (_lastUpdatedMs == 0) { // not drawn yet
         // get global status bar height
-        needsRedraw = true; // because we haven't drawn yet
+        //needsRedraw = true; // because we haven't drawn yet
         // fill rect at 0, 0+globalStatusBarHeight, 480, 320
         _lastUpdatedMs = millis();
     }
@@ -85,17 +85,17 @@ void CommunicationsScreen::update(uint64_t currentUnixMs, bool screenSwitch)
         hawsConnected != commsHelper->isHAWSConnected()
     )
     {
-        this->needsRedraw = true;
+        this->needsUpdate = true;
     }
 }
 
 void CommunicationsScreen::updateScreen(uint8_t reasonFlag = 0)
 {
     uint8_t commsResult = commsHelper->getCachedConnectionStatus();
-    bool wifiConnected = ((commsResult & 0b00001000) >> 3) != 0;
+    bool wifiConnected = WiFi.isConnected();
     bool whiskers_one = ((commsResult & 0b00000100) >> 2) != 0;
     bool catz_wtf = ((commsResult & 0b00000010) >> 1) != 0;
-    bool hawsConnected = ((commsResult & 0b00000001)) != 0;
+    bool hawsConnected = commsHelper->isHAWSConnected();
     Serial.print("[HAWSManager] wifiConnected ");
     Serial.println(wifiConnected);
     Serial.print("[HAWSManager] whiskers_one ");
@@ -112,11 +112,15 @@ void CommunicationsScreen::updateScreen(uint8_t reasonFlag = 0)
     tft->fillCircle(10, 128, 8, (hawsConnected) ? ST7796S_GREEN : convertHEXto565(0xff0000));
     tft->setTextColor(ST7796S_WHITE);
     tft->setCursor(28, 24);
+    tft->println("                  ");
+    tft->setCursor(28, 24);
     tft->print(WiFi.isConnected() ? "WiFi connected" : "WiFi disconnected");
     tft->setCursor(28, 56);
     tft->print("http://whiskers.one/"); // wifi status
     tft->setCursor(28, 88);
     tft->print("http://catz.wtf/"); // whiskers.one status
+    tft->setCursor(28, 120);
+    tft->println("                  ");
     tft->setCursor(28, 120);
     tft->println((hawsConnected) ? "HA WS connected" : "HA WS disconnected");
     // needsUpdate = false; // at end of updateScreen method. we're done and dope.

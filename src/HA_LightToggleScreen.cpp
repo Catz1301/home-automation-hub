@@ -59,11 +59,11 @@ void HA_LightToggleScreen::updateScreen(uint8_t reason) {
     {
         tft->println("authenticated with web socket");
     }
-    for (auto entity : _haws->getEntities())
+    for (auto entity : _haws->getLights())
     {
-        Serial.printf("Entity: %s\n", entity.entity_id);
-        Serial.printf("Friendly Name: %s\n", entity.friendly_name);
-        Serial.printf("Device Class: %s\n", entity.device_class);
+        Serial.printf("Entity: %s\n", entity.entity_id.c_str());
+        Serial.printf("Friendly Name: %s\n", entity.friendly_name.c_str());
+        // Serial.printf("Device Class: %s\n", entity.device_class);
         Serial.printf("State: %s\n", entity.state ? "ON" : "OFF");
         Serial.println("--------------------");
     }

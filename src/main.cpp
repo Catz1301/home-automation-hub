@@ -39,6 +39,7 @@
 #include "CommunicationsScreen.h"
 #include "HA_LightToggleScreen.h"
 #include <Bonezegei_DS1307.h>
+// #include <SD.h>
 #include "TouchManager.h"
 #include "Navigator.h"
 #include "HAWSManager.h"
@@ -48,6 +49,7 @@ void setup();
 void loop();
 void updateStatusBar();
 Bonezegei_DS1307 rtc(0x68);
+// SDClass sd;
 // WiFiUDP ntpUDP;
 // NTPClient timeClient(ntpUDP);
 
@@ -65,6 +67,7 @@ Adafruit_ST7796S_kbv tft = Adafruit_ST7796S_kbv(TFT_CS, TFT_DC, TFT_RST);
 // Adafruit_ST7796S_kbv tft = Adafruit_ST7796S_kbv(TFT_CS, TFT_DC, MOSI, SCK, TFT_RST, MISO);
 TouchManager touchManager = TouchManager(TC_CS, TC_IRQ);
 SPIClass tcSPI = SPIClass();
+// SPIClass sdSPI = SPIClass();
 WiFiManager wifiManager = WiFiManager();
 TimeManager timeManager = TimeManager(rtc);
 ScreenManager screenManager = ScreenManager();
@@ -76,18 +79,31 @@ CommunicationsHelper commsHelper = CommunicationsHelper(&haws);
 CommunicationsScreen commsScreen = CommunicationsScreen(static_cast<ScreenID>(1), &tft, &commsHelper);
 HA_LightToggleScreen haScreen = HA_LightToggleScreen(static_cast<ScreenID>(2), &tft, &haws);
 ulong lastLoopus = 0;
+bool sdInitialized = false;
+bool hasSD = false;
 bool rtcFlag = false;
 
 void setup()
 {
-  Serial.begin(9600);
+  Serial.begin(921600);
   Serial.setDebugOutput(true);
-  for (uint8_t t = 4; t > 0; t--)
+  /* sdSPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
+  SDFile bootSplash;
+  if (sd.begin(SD_CS)) sdInitialized = true;
+  if (sdInitialized && sd.exists("/boot_splash.bin")) {
+    bootSplash = SD.open("/boot_splash.bin", FILE_READ);
+
+    uint8_t splashBuffer[bootSplash.size()];
+    //TODO: while not at end read byte at i and i + 1. put together to make uint16_t. read that buffer.
+    bootSplash.readBytes(splashBuffer, sizeof(splashBuffer));
+
+  } */
+  /* for (uint8_t t = 4; t > 0; t--)
   {
     Serial.printf("[SETUP] BOOT WAIT %d...\n", t);
     Serial.flush();
     delay(1000);
-  }
+  } */
   rtc.begin();
   rtc.setSQWE(true, Bonezegei_DS1307::SQW_Frequency::SQW_1HZ);
   tft.begin();
@@ -104,8 +120,8 @@ void setup()
   Serial.println("Send 'c' over serial to start touch calibration.");
 
   haws.init();
-  haws.getDevicesInit();
-  attachInterrupt(digitalPinToInterrupt(35), updateStatusBar, FALLING);
+  // haws.getDevicesInit();
+  attachInterrupt(digitalPinToInterrupt(RTC_IRQ), updateStatusBar, FALLING);
   interrupts();
 }
 
@@ -121,6 +137,67 @@ void loop(void)
     {
       touchManager.runTouchCalibration(screenManager.getActiveScreen(), &tft);
     }
+    else if (command == 'g' || command == 'G')
+    {
+      haws.getDevicesInit();
+    }
+    else if (command == 'p' || command == 'P')
+    {
+      if (haws.isConnected() && haws.isAuthenticated())
+      {
+        Serial.println("[HAWSManager] Sending ping");
+        haws.heartbeat();
+      }
+    }
+    else if (command == 'a' || command == 'A')
+    {
+      if (haws.isConnected())
+      {
+        Serial.println("[HAWSManager] Sending authentication request");
+        haws._authenticate();
+      }
+    } else if (command == 'k' || command == 'K') {
+      haws.closeConnection();
+    }
+    else if (command == 'R' || command == 'R')
+    {
+      if (haws.isConnected() && haws.isAuthenticated())
+      {
+        Serial.println("[HAWSManager] Retrieving lights");
+        std::vector<Light> lights = haws.getLights();
+        for (auto light : lights)
+        {
+          Serial.print("[HAWSManager] Light entity_id: ");
+          Serial.println(light.entity_id);
+          Serial.print("[HAWSManager] Light friendly_name: ");
+          Serial.println(light.friendly_name);
+          Serial.print("[HAWSManager] Light state: ");
+          Serial.println(light.state ? "on" : "off");
+          Serial.print("[HAWSManager] Light color_mode: ");
+          Serial.println(light.color_mode);
+          if (light.color_mode == light.RGB)
+          {
+            Serial.print("[HAWSManager] Light RGB values: ");
+            Serial.print(light.rgb[0]);
+            Serial.print(", ");
+            Serial.print(light.rgb[1]);
+            Serial.print(", ");
+            Serial.println(light.rgb[2]);
+          }
+          else if (light.color_mode == light.RGBW)
+          {
+            Serial.print("[HAWSManager] Light RGBW values: ");
+            Serial.print(light.rgbw[0]);
+            Serial.print(", ");
+            Serial.print(light.rgbw[1]);
+            Serial.print(", ");
+            Serial.print(light.rgbw[2]);
+            Serial.print(", ");
+            Serial.println(light.rgbw[3]);
+          }
+        }
+      }
+    }
   }
   if (touchManager.tc.touched())
   {
@@ -135,7 +212,7 @@ void loop(void)
     StatusBar::draw(&rtc, &tft, WiFi.isConnected());
     rtcFlag = false;
   }
-  
+
   haws.update();
   char *errorString = nullptr;
   haws.hasError(errorString);
