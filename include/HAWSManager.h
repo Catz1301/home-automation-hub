@@ -10,9 +10,6 @@
 class HAWSManager
 {
 public:
-    
-    
-
 public:
     HAWSManager(uint16_t heartbeatIntervalMillis = 30000);
     void init();
@@ -48,9 +45,12 @@ private:
     uint8_t _failCount;
     bool _authenticated;
     bool _subbedToStateChange;
-    uint32_t _getInitialDeviceList = 0;
+    uint32_t _getInitialDeviceListId = 0;
+    bool _getInitialDeviceListAwk = false;
+    uint32_t _entitySubscriptionId = 0;
     uint32_t _subscriptionId = 0;
     uint32_t _heartbeatId = 0;
+    bool _setupSubscriptions();
     uint32_t _getNextAvailableID();
     bool _handleResponse(uint8_t *payload, size_t length);
     void _setError(const char *errorStr);

@@ -17,8 +17,8 @@ HAWSManager::HAWSManager(uint16_t heartbeatIntervalMillis) : _initialized(false)
                                                              _failCount(0),
                                                              heartbeatTimeoutMs(5000),
                                                              timeoutDisconnectCount(4),
-                                                             _id(1),
-                                                             _getInitialDeviceList(0),
+                                                             _id(0),
+                                                             _getInitialDeviceListId(0),
                                                              _subscriptionId(0),
                                                              _heartbeatId(0),
                                                              _devicesInitialized(false),
@@ -49,12 +49,12 @@ void HAWSManager::closeConnection()
     heartbeatSentMs = 0;
     _failCount = 0;
     this->_entities.clear();
-    this->_getInitialDeviceList = 0;
+    this->_getInitialDeviceListId = 0;
     this->_subscriptionId = 0;
     this->_heartbeatId = 0;
     _subbedToStateChange = false;
     _devicesInitialized = false;
-    _id = 1;
+    _id = 0;
 }
 
 void HAWSManager::webSocketEvent(WStype_t type, uint8_t *payload, size_t length)
@@ -69,10 +69,15 @@ void HAWSManager::webSocketEvent(WStype_t type, uint8_t *payload, size_t length)
         Serial.println("[HAWSManager] WebSocket connected");
         break;
     case WStype_DISCONNECTED:
+        if (length >= 2)
+        {
+            uint16_t closeCode = (payload[0] << 8) | payload[1];
+            Serial.printf("[HAWSManager] [webSockerEvent] [DISCONNECTED] %u\n", closeCode);
+        }
         Serial.println("[HAWSManager] WebSocket disconnected");
         _subbedToStateChange = false;
         _subscriptionId = 0;
-        _getInitialDeviceList = 0;
+        _getInitialDeviceListId = 0;
         _heartbeatId = 0;
         _entities.clear();
         _hasError = true;
@@ -84,7 +89,7 @@ void HAWSManager::webSocketEvent(WStype_t type, uint8_t *payload, size_t length)
         _heartbeatWaiting = false;
         heartbeatSentMs = 0;
         _failCount = 0;
-        _id = 1;
+        _id = =;
         _devicesInitialized = false;
         break;
     case WStype_TEXT:
@@ -125,7 +130,8 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
             // {
             //     _devicesInitialized = true;
             // }
-            snprintf(ha_version, sizeof(ha_version), "%s", strdup(responseDoc["ha_version"]));
+            const char *haVersion = responseDoc["ha_version"] | "unknown";
+            snprintf(ha_version, sizeof(ha_version), "%s", haVersion);
         }
         else if (responseDoc["type"] == "auth_invalid")
         {
@@ -142,33 +148,56 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
         // Result Messages
         if (responseDoc["type"] == "result")
         {
-            char prettyResult[2048];
-            Serial.println("[HAWSManager] [_handleResponse] [response.type == 'result']");
-            Serial.println(serializeJsonPretty(responseDoc, prettyResult));
+            // char prettyResult[2048];
+            // Serial.println("[HAWSManager] [_handleResponse] [response.type == 'result']");
+            // Serial.println(serializeJsonPretty(responseDoc, prettyResult));
             if (responseDoc["success"] == true)
             {
                 // handle result key
-                if (responseDoc["id"] == _getInitialDeviceList)
+                if (responseDoc["id"] == _getInitialDeviceListId)
                 {
-                    _devicesInitialized = true;
-                    processEntities(responseDoc["result"]);
+                    _getInitialDeviceListAwk = true;
+                    // processEntities(responseDoc["result"]);
                 }
             }
             else
             {
-                _setError(strdup(responseDoc["error"]["message"]));
+                const char *errMsg = responseDoc["error"]["message"] | "Unknown HA Error";
+                _setError(errMsg);
             }
         }
 
         // Event Messages
         if (responseDoc["type"] == "event")
         {
-            JsonObject eventDoc = responseDoc["event"];
-            Serial.print("[HAWSManager] [_handleResponse] [event] eventDoc:");
-            char eventDocStr[1024];
-            serializeJsonPretty(eventDoc, eventDocStr);
-            Serial.println(eventDocStr);
-            JsonObject eventData = eventDoc["data"];
+            if (_getInitialDeviceListAwk == true)
+            {
+                // serial print
+                if (responseDoc.containsKey("event") && responseDoc["event"].containsKey("result") && !responseDoc["event"]["result"].isNull())
+                {
+                    // serial print
+                    Serial.println("[HAWSManager] [_handleResponse] [type == event] processing entities...");
+                    processEntities(responseDoc["event"]["result"]);
+                    JsonDocument unSubDoc;
+                    unSubDoc["id"] = _getNextAvailableID();
+                    unSubDoc["type"] = "unsubscribe_events";
+                    unSubDoc["subscription"] = _getInitialDeviceListId;
+                    char docStr[512];
+                    serializeJson(unSubDoc, docStr);
+                    if (!_haws.sendTXT(docStr)) {
+                        _setError("failed to unsubscribe to render_template");
+                    }
+                    if (!_setupSubscriptions()) {
+                        Serial.println(err_str);
+                    }
+
+                }
+            }
+            // Serial.print("[HAWSManager] [_handleResponse] [event] eventDoc:");
+            // char eventDocStr[1024];
+            // serializeJsonPretty(eventDoc, eventDocStr);
+            // Serial.println(eventDocStr);
+            // JsonObject eventData = eventDoc["data"];
             // stateChanged = true; // probably...
 
             // process lights. It's on to setting up my home in Home Assistant. I'm also a cat that consumes food.
@@ -181,7 +210,7 @@ bool HAWSManager::_handleResponse(uint8_t *payload, size_t length)
 // TODO: slider for next light brightness
 void HAWSManager::heartbeat()
 {
-    if (WiFiManager::confirmConnection(3))
+    if (WiFi.isConnected())
     {
         if (_connected && _authenticated)
         {
@@ -217,19 +246,6 @@ void HAWSManager::update()
 
     if (_connected && _authenticated)
     {
-        if (_devicesInitialized == true && !_subbedToStateChange)
-        {
-            JsonDocument subStateChangeDoc;
-            subStateChangeDoc["id"] = _getNextAvailableID();
-            subStateChangeDoc["type"] = "subscribe_events";
-            subStateChangeDoc["event_type"] = "state_changed";
-            char docStr[256];
-            serializeJson(subStateChangeDoc, docStr);
-            Serial.print("[HAWSManager] [update] [subToStateChange] char docStr = ");
-            Serial.println(docStr);
-            _haws.sendTXT(docStr);
-            _subbedToStateChange = true;
-        }
         // Heartbeat
         if (_heartbeatWaiting == false)
         {
@@ -315,18 +331,41 @@ uint32_t HAWSManager::_getNextAvailableID()
 
 bool HAWSManager::getDevicesInit()
 {
-    /* JsonDocument getDevicesDoc;
-    _getInitialDeviceList = _getNextAvailableID();
-    getDevicesDoc["id"] = _getInitialDeviceList;
-    getDevicesDoc["type"] = "get_states";
-    char docStr[256];
-    serializeJson(getDevicesDoc, docStr);
-    Serial.print("[HAWSManager] [getDevicesInit] char docStr = ");
-    Serial.println(docStr); */
-    Serial.println("[HAWSManager] [getDevicesInit] commandStr: {\"id\": 1, \"type\": \"get_states\"}");
-    if (!_haws.sendTXT("{\"id\": 1, \"type\": \"get_states\"}"))
+    JsonDocument getDevicesDoc;
+    _setError("Not Yet Implemented");
+    getDevicesDoc["id"] = _getNextAvailableID();
+    getDevicesDoc["type"] = "render_template";
+
+    getDevicesDoc["template"] =
+        "["
+        "{% for s in states.light %}"
+        "{"
+        "\"entity_id\": {{ s.entity_id | to_json }},"
+        "\"state\": {{ s.state | to_json }},"
+        "\"attributes\": {"
+        "\"friendly_name\": {{ s.attributes.get('friendly_name', s.entity_id) | to_json }},"
+        "\"supported_color_modes\": {{ s.attributes.get('supported_color_modes', ['onoff']) | to_json }},"
+        "\"color_mode\": {{ s.attributes.get('color_mode', 'onoff') | to_json }},"
+        "\"brightness\": {{ s.attributes.get('brightness', 0) | to_json }},"
+        "\"rgb_color\": {{ s.attributes.get('rgb_color', [0,0,0]) | to_json }},"
+        "\"rgbw_color\": {{ s.attributes.get('rgbw_color', [0,0,0,0]) | to_json }}"
+        "}"
+        "}{{ ',' if not loop.last else '' }}"
+        "{% endfor %}"
+        "]";
+    char docStr[1024];
+    size_t len = serializeJson(getDevicesDoc, docStr);
+    if (len == 0 || len >= sizeof(docStr))
     {
-        _setError("Failed to send HA WebSocket get_devices");
+        _setError("Template JSON buffer overflow");
+        return false;
+    }
+
+    Serial.printf("[HAWSManager] [getDevicesInit] docStr:\n %s", docStr);
+
+    if (!_haws.sendTXT(docStr))
+    {
+        _setError("Failed to send HA WS render_template");
         return false;
     }
     return true;
@@ -338,9 +377,6 @@ void HAWSManager::processEntities(JsonArray result)
     {
         char resultStr[1024];
         char *attributes = "attributes";
-        serializeJson(entity, resultStr);
-        Serial.println("[HAWSManager] [processEntitys] in iterator. entity: ");
-        Serial.println(resultStr);
         if (entity.containsKey("entity_id"))
         {
             String entityID = entity["entity_id"];
@@ -375,13 +411,29 @@ void HAWSManager::processEntities(JsonArray result)
 
                 _entities.push_back(newLight);
             }
-            else
-            {
-                Serial.println("[HAWSManager] [processEntities] Failed to duplicate entity ID string");
-            }
             // Entity newEntity;
         }
     }
+}
+
+bool HAWSManager::_setupSubscriptions()
+{
+    JsonDocument setupSubsDoc;
+    _entitySubscriptionId = _getNextAvailableID();
+    setupSubsDoc["id"] = _entitySubscriptionId;
+    setupSubsDoc["type"] = "subscribe_entities";
+    // setupSubsDoc["entity_ids"].createNestedArray();
+    for (auto light : getLights()) {
+        setupSubsDoc["entity_ids"].add(light.entity_id);
+    }
+    char docStr[1024];
+    serializeJson(setupSubsDoc, docStr);
+    if (!_haws.sendTXT(docStr)) {
+        _setError("Couldn't send subscription request");
+        return false;
+    }
+    Serial.println("[HAWSManager] [_setupSubscriptions] subscription sent");
+    return true;
 }
 
 std::vector<Light> HAWSManager::getLights()
